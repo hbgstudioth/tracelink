@@ -239,25 +239,39 @@ details.adv summary::-webkit-details-marker{display:none}
 details.adv summary .vi{transition:transform .25s var(--e)}
 details.adv[open] summary .vi{transform:rotate(90deg)}
 
+/* info tip */
+.tip{position:relative;display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--sf2);color:var(--mut);font:italic 600 10.5px/1 Georgia,serif;cursor:help;vertical-align:1px;margin-left:3px;flex:none;outline:none;transition:background .2s,color .2s}
+.tip:hover,.tip:focus{background:var(--vio);color:#fff}
+.tip-b{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translate(-50%,4px);width:230px;padding:10px 12px;border-radius:12px;background:var(--navy);color:#fff;font:400 12.5px/1.5 'Prompt',sans-serif;text-align:left;box-shadow:var(--sh2);opacity:0;pointer-events:none;transition:opacity .2s,transform .25s var(--e);z-index:30;white-space:normal}
+[data-theme=dark] .tip-b{background:#2e2b3a}
+.tip-b::after{content:'';position:absolute;top:100%;left:50%;margin-left:-6px;border:6px solid transparent;border-top-color:var(--navy)}
+[data-theme=dark] .tip-b::after{border-top-color:#2e2b3a}
+.tip:hover .tip-b,.tip:focus .tip-b{opacity:1;transform:translate(-50%,0)}
+.tip.r .tip-b{left:auto;right:-8px;transform:translateY(4px)}.tip.r:hover .tip-b,.tip.r:focus .tip-b{transform:none}.tip.r .tip-b::after{left:auto;right:10px}
+.tip.l .tip-b{left:-8px;transform:translateY(4px)}.tip.l:hover .tip-b,.tip.l:focus .tip-b{transform:none}.tip.l .tip-b::after{left:10px;margin-left:0}
 /* journey */
-.list .it.big{flex-wrap:wrap;padding:14px 10px;border-bottom:1px solid var(--line);border-radius:0;margin:0 -10px}
-.list .it.big:hover{border-radius:14px}
-.jr{flex-basis:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0 2px 52px;position:relative}
-@media(max-width:600px){.jr{margin-left:0}}
-.js{position:relative;text-align:center;font-size:12.5px;color:var(--mut)}
-.js::before{content:'';position:absolute;top:13px;left:-50%;width:100%;height:3px;background:var(--line);z-index:0}
-.js:first-child::before{display:none}
-.js.on::before{background:linear-gradient(90deg,#8f75ff,#6c4df6);transform-origin:left;animation:grow .6s var(--e) both}
-.jd{position:relative;z-index:1;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;margin:0 auto 4px;background:var(--bg);box-shadow:inset 0 0 0 2px var(--line);font-size:12px;font-weight:600}
-.js.on .jd{background:#6c4df6;color:#fff;box-shadow:none}
-.js.on .jd .vi{width:14px;height:14px;stroke-width:2.6}
-.js.cur .jd{box-shadow:0 0 0 4px color-mix(in srgb,#6c4df6 22%,transparent);animation:pop .4s var(--spring)}
-.js b{display:block;font-weight:500;color:var(--ink)}
-.js:not(.on) b{color:var(--mut);font-weight:400}
-.js small{display:block;font-size:11.5px}
 .jm{display:flex;gap:4px;margin-top:6px}
 .jm i{width:22px;height:5px;border-radius:9px;background:var(--line)}
 .jm i.on{background:#6c4df6}
+.ccg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.cc{background:var(--bg);border-radius:20px;padding:16px;box-shadow:inset 0 0 0 1px var(--line);display:flex;flex-direction:column;gap:12px;transition:transform .25s var(--spring),box-shadow .25s;animation:cIn .45s var(--e) both}
+.cc:hover{transform:translateY(-3px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sc) 35%,var(--line)),var(--sh2)}
+.cc header{display:flex;align-items:center;gap:11px}
+.cc-st{display:flex;align-items:center;gap:7px;font-size:13px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--sc) 10%,var(--bg));color:var(--sc);flex-wrap:wrap}
+.cc-st b{font-weight:600}
+.cc-st .muted{font-size:12px}
+.cc-j{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.cc-j>div{text-align:center;font-size:11.5px;color:var(--mut);position:relative}
+.cc-j>div:not(:first-child)::before{content:'';position:absolute;top:17px;right:calc(50% + 19px);width:calc(100% - 32px);height:2px;background:var(--line)}
+.cc-j>div.on:not(:first-child)::before{background:var(--c)}
+.cc-j span{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;margin:0 auto 5px;background:var(--sf);color:color-mix(in srgb,var(--mut) 60%,transparent);transition:.25s}
+.cc-j .on span{background:var(--c);color:#fff;box-shadow:0 6px 14px -8px var(--c)}
+.cc-j b{display:block;font-weight:500;color:var(--mut)}
+.cc-j .on b{color:var(--ink)}
+.cc-j>div{overflow:visible}.cc-j small{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc-src{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--mut);border-top:1px dashed var(--line);padding-top:10px}
+.cc-src>div{display:flex;align-items:center;gap:7px;min-width:0}
+.cc-src .vi{color:var(--vio);flex:none}
 /* funnel */
 .fn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
 @media(max-width:900px){.fn{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -335,6 +349,7 @@ details.adv[open] summary .vi{transform:rotate(90deg)}
   <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></symbol>
   <symbol id="i-cog" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
   <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4h-4"/></symbol>
   <symbol id="i-mega" viewBox="0 0 24 24"><path d="M3 10v4h3l6 4V6L6 10z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a7.5 7.5 0 010 11"/></symbol>
 </svg>
@@ -603,7 +618,7 @@ V.home = () => {
         : `<div class="empty">${I('link')}<br>ยังไม่มีข้อมูลในช่วงนี้<br><br><button class="btn pri" onclick="go('create')">${I('plus','s')}สร้างลิงก์แรก</button></div>`}</div>
     </section>
     <section class="card" style="--ic:#3f9a72"><div class="ch-h"><h2><span class="hi">${I('users','s')}</span>ลูกค้าล่าสุด</h2><button class="btn sm" onclick="go('customers')">ดูทั้งหมด ${I('chev','s')}</button></div>
-      <div class="list mt">${S.custs.slice().sort((a,b)=>b.t-a.t).slice(0,6).map(c=>custRow(c,1)).join('') || '<div class="empty">ยังไม่มีลูกค้าในช่วงนี้</div>'}</div></section>
+      <div class="list mt">${S.custs.slice().sort((a,b)=>b.t-a.t).slice(0,6).map(custRow).join('') || '<div class="empty">ยังไม่มีลูกค้าในช่วงนี้</div>'}</div></section>
   </div>
   <div class="grid g2 mt anim">
     <section class="card" style="--ic:#e0963a"><div class="ch-h"><h2><span class="hi">${I('star','s')}</span>ลิงก์ที่ได้ลูกค้ามากที่สุด</h2><button class="btn sm" onclick="go('links')">ดูทั้งหมด ${I('chev','s')}</button></div>
@@ -630,18 +645,36 @@ function journey(c, mini){
   return `<div class="jr">${st.map((x,i)=>`<div class="js ${x[1]?'on':''} ${i===last?'cur':''}">
     <span class="jd">${x[1]?I('check'):i+1}</span><b>${x[0]}</b><small>${x[1]?tShort(x[1]):(x[2]||(i>last&&last>=0?'ยังไม่ถึง':'–'))}</small></div>`).join('')}</div>`;
 }
+const STEP_INFO = [
+  'นับทุกครั้งที่มีคนกดลิงก์ที่สร้างจากระบบนี้ ตอนนี้ยังไม่รู้ว่าเป็นใคร รู้แค่ว่ากดจากลิงก์ไหน แอดไหน',
+  'ลูกค้าเปิดลิงก์ในแอป LINE (ผ่าน LIFF ไม่ถึง 1 วินาที) ระบบได้ชื่อ รูป และ LINE ID แล้ว จึงรู้ว่าคนนี้มาจากลิงก์และแอดไหน',
+  'LINE แจ้งระบบว่าลูกค้ากดเพิ่มเพื่อน OA แล้ว (หรือเป็นเพื่อนอยู่ก่อนแล้ว) ตอนนี้ส่งข้อความหาลูกค้าได้',
+  'ลูกค้าพิมพ์หรือส่งข้อความเข้ามาในแชท OA อย่างน้อย 1 ครั้ง ถือว่าเป็นลูกค้าที่สนใจจริง'
+];
+const tip = (t,cls='') => `<span class="tip ${cls}" tabindex="0" role="button" aria-label="${esc(t)}" onclick="event.stopPropagation()">i<span class="tip-b">${esc(t)}</span></span>`;
 const STAGE_T = ['คลิกแล้ว','เข้า LINE แล้ว','เพิ่มเพื่อนแล้ว','ส่งข้อความแล้ว'];
-function custRow(c, mini){
+const STEP_I = [['click','#6c4df6'],['users','#7c6fd0'],['plus','#3f9a72'],['msg','#e0963a']];
+function custRow(c){
   const l=linkBy(c.code), src=custSource(c), u=c.u||{}, last=stageOf(c);
-  const ad = isAd(l) ? [u.utm_campaign&&'แคมเปญ: '+u.utm_campaign, u.utm_term&&'ชุดโฆษณา: '+u.utm_term, u.utm_content&&'ครีเอทีฟ: '+u.utm_content].filter(Boolean) : [];
   const sub = !l ? 'เพิ่มเพื่อนเอง ไม่ได้กดลิงก์' : isAd(l) ? 'แอด Meta'+(u.placement?' · '+esc(u.placement):'') : esc(l.place||l.name)+(l.place&&l.name!==l.place?' · '+esc(l.name):'');
-  const stc = last===3?'g':last===2?'':'n';
-  return `<div class="it ${mini?'':'big'}"><div class="av">${c.pic?`<img src="${esc(c.pic)}" alt="" loading="lazy">`:esc((c.name||'?').slice(0,1))}</div>
-    <div class="grow"><div class="row" style="gap:8px"><span class="ell" style="font-weight:500">${esc(c.name||'ไม่ทราบชื่อ')}</span><span class="chip ${stc}" ${last===3?'':last===2?'':'style="background:var(--warn-s);color:var(--warn)"'}>ถึงขั้น: ${STAGE_T[Math.max(0,last)]}</span></div>
-      <div class="muted ell">${sub}</div>${ad.length&&!mini?`<div class="muted ell" style="font-size:12px" title="${esc(ad.join(' · '))}">${esc(ad.join(' · '))}</div>`:''}
-      ${mini?journey(c,1):''}</div>
-    <div style="text-align:right;flex:none">${tag(src)}<div class="muted" style="margin-top:3px">${when(c.t)}</div></div>
-    ${mini?'':journey(c)}</div>`;
+  return `<div class="it"><div class="av">${c.pic?`<img src="${esc(c.pic)}" alt="" loading="lazy">`:esc((c.name||'?').slice(0,1))}</div>
+    <div class="grow"><div class="ell" style="font-weight:500">${esc(c.name||'ไม่ทราบชื่อ')}</div><div class="muted ell">${sub}</div>${journey(c,1)}</div>
+    <div style="text-align:right;flex:none">${tag(src)}<div class="muted" style="margin-top:3px">${when(c.t)}</div></div></div>`;
+}
+function custCard(c){
+  const l=linkBy(c.code), src=custSource(c), u=c.u||{}, last=stageOf(c), st=steps(c);
+  const where = !l ? 'เพิ่มเพื่อนเอง ไม่ได้กดลิงก์' : isAd(l) ? 'แอด Meta'+(u.placement?' · '+u.placement:'') : (l.place||l.name);
+  const ad = isAd(l) ? [['mega','แคมเปญ',u.utm_campaign],['users','ชุดโฆษณา',u.utm_term],['star','ครีเอทีฟ',u.utm_content]].filter(x=>x[2]) : [];
+  const done = last===3, col = STEP_I[Math.max(0,last)][1];
+  return `<article class="cc" style="--sc:${col}">
+    <header><div class="av">${c.pic?`<img src="${esc(c.pic)}" alt="" loading="lazy">`:esc((c.name||'?').slice(0,1))}</div>
+      <div class="grow"><b class="ell" style="display:block">${esc(c.name||'ไม่ทราบชื่อ')}</b><span class="muted">${when(c.t)}</span></div>${tag(src)}</header>
+    <div class="cc-st">${I(STEP_I[Math.max(0,last)][0],'s')} ถึงขั้น: <b>${STAGE_T[Math.max(0,last)]}</b>${done?'':` <span class="muted">· ยังไม่${['เข้า LINE','เพิ่มเพื่อน','ส่งข้อความ'][last]||''}</span>`}</div>
+    <div class="cc-j">${st.map((x,i)=>`<div class="${x[1]?'on':''}" style="--c:${STEP_I[i][1]}">
+      <span>${I(STEP_I[i][0],'s')}</span><b>${x[0]} ${tip(STEP_INFO[i],i===3?'r':i===0?'l':'')}</b><small>${x[1]?tShort(x[1]).replace(/^\d+ \S+ /,''):(x[2]||'—')}</small></div>`).join('')}</div>
+    <div class="cc-src"><div>${I('pin','s')}<span class="ell">${esc(where)}</span></div>
+      ${ad.map(([ic,t,v])=>`<div title="${esc(t+': '+v)}">${I(ic,'s')}<span class="ell">${esc(v)}</span></div>`).join('')}</div>
+  </article>`;
 }
 
 /* ---- create ---- */
@@ -770,7 +803,7 @@ function funnel(clicks, custs){
   const top=Math.max(1,st[0][2]);
   return `<div class="fn">${st.map(([t,ic,n,col],i)=>{ const prev=i?st[i-1][2]:0, drop=i&&prev?Math.round((1-n/prev)*100):0;
     return `<div class="fn-s" style="--c:${col}">
-      <div class="fn-h"><span class="hi">${I(ic,'s')}</span><span>${t}</span></div>
+      <div class="fn-h"><span class="hi">${I(ic,'s')}</span><span>${t}</span>${tip(STEP_INFO[i],i===3?'r':'')}</div>
       <div class="fn-v"><b data-count="${n}">0</b><span>${i?pct(n,clicks.length)+' ของคนคลิก':'100%'}</span></div>
       <div class="fn-bar"><i style="width:${n/top*100}%;animation-delay:${i*.1}s"></i></div>
       ${i?`<div class="fn-d">${drop>0?'หลุด '+drop+'% จากขั้นก่อน':'ไม่หลุด'}</div>`:'<div class="fn-d">&nbsp;</div>'}</div>`;}).join('')}</div>`;
@@ -813,7 +846,7 @@ V.campaigns = () => {
       || `<tr><td colspan="6" class="empty">${I('mega')}<br>ยังไม่มีข้อมูล<br><span class="muted">สร้างลิงก์แบบ "ยิงแอด Facebook / Instagram" แล้วใส่ในแอด ข้อมูลจะขึ้นที่นี่</span></td></tr>`}
     </tbody></table></div></section>
   <section class="card" style="--ic:#d9657f"><div class="ch-h"><h2><span class="hi">${I('users','s')}</span>ลูกค้าจากแอดที่เลือก <small>${fmt(fcu.length)} คน</small></h2></div>
-    <div class="list mt">${fcu.sort((a,b)=>b.t-a.t).slice(0,12).map(c=>custRow(c)).join('') || '<div class="empty">ยังไม่มีลูกค้า</div>'}</div></section>
+    <div class="ccg mt">${fcu.sort((a,b)=>b.t-a.t).slice(0,12).map(custCard).join('') || '<div class="empty">ยังไม่มีลูกค้า</div>'}</div></section>
   </div>`;
 };
 
@@ -833,8 +866,8 @@ V.customers = () => {
     <div class="row">${searchBox(CQ,'ค้นหาชื่อลูกค้า แคมเปญ หรือครีเอทีฟ...','CQ')}
       <div class="seg">${stg.map(([k,t])=>`<button class="${CG===k?'on':''}" onclick="CG='${k}';render()">${t} <b style="opacity:.6;font-weight:500">${cnt(k)}</b></button>`).join('')}</div></div>
     ${anon>0?`<p class="muted mt">อีก ${fmt(anon)} คลิก กดลิงก์แล้วแต่ไม่ได้เปิด LINE จึงยังไม่รู้ว่าเป็นใคร (นับรวมอยู่ในขั้น "คลิกลิงก์" ของกราฟ)</p>`:''}
-    <div class="list mt">${list.slice(0,200).map(c=>custRow(c)).join('') || '<div class="empty">ไม่พบลูกค้า</div>'}</div>
-    ${list.length>200?`<p class="muted mt">แสดง 200 คนล่าสุดจาก ${fmt(list.length)} คน</p>`:''}
+    <div class="ccg mt">${list.slice(0,120).map(custCard).join('') || '<div class="empty">ไม่พบลูกค้า</div>'}</div>
+    ${list.length>120?`<p class="muted mt">แสดง 120 คนล่าสุดจาก ${fmt(list.length)} คน</p>`:''}
   </section>`;
 };
 
