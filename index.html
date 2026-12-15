@@ -627,7 +627,7 @@ V.home = () => {
   </div>
   <div class="grid g2 mt anim">
     <section class="card" style="--ic:#e0963a"><div class="ch-h"><h2><span class="hi">${I('star','s')}</span>ลิงก์ที่ได้ลูกค้ามากที่สุด</h2><button class="btn sm" onclick="go('links')">ดูทั้งหมด ${I('chev','s')}</button></div>
-      <div class="tbl-wrap mt"><table class="tbl"><thead><tr><th>ลิงก์</th><th class="r">คลิก</th><th class="r">ลูกค้า</th></tr></thead><tbody>
+      <div class="tbl-wrap mt"><table class="tbl"><thead><tr><th>ลิงก์ ${tip('ลิงก์ที่พาคนเข้า LINE ได้มากที่สุดในช่วงวันที่เลือก','l dn')}</th><th class="r">คลิก ${tip('จำนวนครั้งที่มีคนกดลิงก์ นับทุกครั้งที่กด แม้คนเดิมกดซ้ำ','r dn')}</th><th class="r">คนเข้า LINE ${tip('คนที่กดลิงก์แล้วไปถึง LINE จริง และระบบรู้ว่าเป็นบัญชี LINE คนไหน (ไม่นับคนที่กดแล้วปิดไปก่อน)','r dn')}</th></tr></thead><tbody>
       ${top.map(([c,v])=>{const l=linkBy(c);return `<tr><td><div class="src">${ico(l.source)}<div style="min-width:0"><div class="ell">${esc(l.name)}</div><div class="muted">${srcOf(l.source).name}</div></div></div></td><td class="r">${fmt(v.clicks)}</td><td class="r big">${fmt(v.cust)}</td></tr>`}).join('') || '<tr><td colspan="3" class="empty">ยังไม่มีข้อมูล</td></tr>'}
       </tbody></table></div></section>
     <section class="card" style="--ic:#d9657f"><h2><span class="hi">${I('up','s')}</span>ลูกค้าใหม่รายวัน <small>${days} วันล่าสุด</small></h2>
@@ -808,7 +808,7 @@ function metaPanel(l){
     <div class="mp-f"><div><b>1. URL เว็บไซต์</b><div class="code">${esc(base)}</div></div>${copyBtn(base,'คัดลอก','sm pri')}</div>
     <div class="mp-f"><div><b>2. พารามิเตอร์ URL</b> <span class="muted">(วางในช่องพารามิเตอร์ URL ได้เลย ครบทุกค่าแล้ว)</span><div class="code">${hiDyn(q)}</div></div>${copyBtn(q,'คัดลอก','sm pri')}</div>
     <details class="adv"><summary>${I('chev','s')}กรอกทีละช่องในหน้า "สร้างพารามิเตอร์ URL" ของ Meta</summary>
-      <div class="tbl-wrap mt"><table class="tbl"><thead><tr><th>ช่องใน Meta</th><th>ใส่ค่า</th><th></th></tr></thead><tbody>
+      <div class="tbl-wrap mt"><table class="tbl"><thead><tr><th>ช่องใน Meta ${tip('ชื่อช่องในหน้าสร้างพารามิเตอร์ URL ของ Meta Ads Manager','l dn')}</th><th>ใส่ค่า ${tip('ค่าที่ต้องพิมพ์หรือวางลงในช่องนั้น กดปุ่มคัดลอกด้านขวาได้เลย','l dn')}</th><th></th></tr></thead><tbody>
       ${rows.map(([k,v])=>`<tr><td><b>${esc(META_FIELD[k]||'เพิ่มพารามิเตอร์ → '+k)}</b></td><td><span class="code" style="padding:3px 8px">${hiDyn(v)}</span></td><td class="r">${copyBtn(v,'คัดลอก')}</td></tr>`).join('')}
       </tbody></table></div></details>
     <div class="row mt" style="justify-content:space-between"><span class="muted">หรือใช้ลิงก์เต็มอันเดียวในช่อง URL เว็บไซต์</span>${copyBtn(full,'คัดลอกลิงก์เต็ม','sm')}</div>
@@ -841,7 +841,7 @@ V.links = () => {
     <div class="row">${searchBox(LQ,'ค้นหาชื่อลิงก์ แคมเปญ หรือรหัส...','LQ')}
       <div class="seg"><button class="${!LS?'on':''}" onclick="LS='';render()">ทุกช่องทาง</button>${used.map(k=>`<button class="${LS===k?'on':''}" onclick="LS='${k}';render()">${srcOf(k).name}</button>`).join('')}</div></div>
     <div class="tbl-wrap mt"><table class="tbl">
-      <thead><tr><th>ชื่อลิงก์</th><th>ติดตาม</th><th class="r">คลิก</th><th class="r">คนเข้า LINE ${tip('คนที่กดลิงก์แล้วไปถึง LINE จริง และระบบรู้ว่าเป็นบัญชี LINE คนไหน (ไม่นับคนที่กดแล้วปิดไปก่อน)','r dn')}</th><th class="r">% เข้า LINE ${tip('คนเข้า LINE ÷ คลิก เช่น 41% = ทุก 100 คลิก มี 41 คนไปถึง LINE','r dn')}</th><th></th></tr></thead>
+      <thead><tr><th>ชื่อลิงก์ ${tip('ชื่อที่ตั้งไว้ตอนสร้างลิงก์ พร้อมช่องทาง ตำแหน่งที่วาง และรหัสลิงก์ (#...)','l dn')}</th><th>ติดตาม ${tip('ระบบรู้อะไรจากลิงก์นี้บ้าง เช่น แอดที่ Meta เติมชื่อแคมเปญ/ชุด/ครีเอทีฟให้เอง หรือชื่อแคมเปญที่ตั้งเอง','l dn')}</th><th class="r">คลิก ${tip('จำนวนครั้งที่มีคนกดลิงก์ นับทุกครั้งที่กด แม้คนเดิมกดซ้ำ','r dn')}</th><th class="r">คนเข้า LINE ${tip('คนที่กดลิงก์แล้วไปถึง LINE จริง และระบบรู้ว่าเป็นบัญชี LINE คนไหน (ไม่นับคนที่กดแล้วปิดไปก่อน)','r dn')}</th><th class="r">% เข้า LINE ${tip('คนเข้า LINE ÷ คลิก เช่น 41% = ทุก 100 คลิก มี 41 คนไปถึง LINE','r dn')}</th><th></th></tr></thead>
       <tbody>${rows.map(l=>{const v=S.byLink[l.code]||{clicks:0,cust:0}, u=l.utm||{}; return `<tr>
         <td><div class="src">${ico(l.source)}<div style="min-width:0"><div class="ell" style="max-width:280px">${esc(l.name)}</div><div class="muted">${srcOf(l.source).name}${l.place?' · '+esc(l.place):''} · #${l.code}</div></div></div></td>
         <td style="max-width:240px"><div class="muted ell" title="${esc(utmString(u))}">${isAd(l)?(isCaption(l)?'<span class="chip n">Caption · ระบุแอดแล้ว</span>':'<span class="chip">ปุ่ม CTA · Meta เติมให้</span>'):`<span class="chip n">${esc(u.utm_medium||'')}</span> ${esc(u.utm_campaign||'')}`}</div></td>
@@ -900,7 +900,7 @@ V.campaigns = () => {
   <section class="card" style="--ic:#3f9a72"><h2><span class="hi">${I('chart','s')}</span>เส้นทางลูกค้า <small>${chips.length?esc(shortN(FC[chips[chips.length-1][0]])):'แอด Meta ทั้งหมด'}${FC.pf?' · '+srcOf(FC.pf).name:''}</small></h2>
     ${funnel(fck,fcu)}</section>
   <section class="card" style="--ic:#e0963a"><h2><span class="hi">${I(lvl[2]==='camp'?'mega':lvl[2]==='set'?'users':'star','s')}</span>แยกตาม${lvl[1]} <small>กดที่ชื่อเพื่อดูละเอียดขึ้น</small></h2>
-    <div class="tbl-wrap mt"><table class="tbl"><thead><tr><th>${lvl[1]}</th><th class="r">คลิก</th><th class="r">เข้า LINE</th><th class="r">เพิ่มเพื่อน</th><th class="r">ส่งข้อความ</th><th class="r">ทัก/คลิก</th></tr></thead><tbody>
+    <div class="tbl-wrap mt"><table class="tbl"><thead><tr><th>${lvl[1]} ${tip('รายการในระดับที่เลือกอยู่ กดแถวเพื่อเจาะลงไปดูระดับถัดไป','l dn')}</th><th class="r">คลิก ${tip('จำนวนครั้งที่มีคนกดลิงก์ นับทุกครั้งที่กด แม้คนเดิมกดซ้ำ','r dn')}</th><th class="r">เข้า LINE ${tip('คนที่กดลิงก์แล้วไปถึง LINE จริง และระบบรู้ว่าเป็นบัญชี LINE คนไหน (ไม่นับคนที่กดแล้วปิดไปก่อน)','r dn')}</th><th class="r">เพิ่มเพื่อน ${tip('คนที่กดเพิ่มเพื่อน LINE OA แล้ว (รวมคนที่เป็นเพื่อนอยู่ก่อน)','r dn')}</th><th class="r">ส่งข้อความ ${tip('คนที่ทักแชตเข้ามาหาเราอย่างน้อย 1 ข้อความ','r dn')}</th><th class="r">ทัก/คลิก ${tip('ส่งข้อความ ÷ คลิก เช่น 10% = ทุก 100 คลิก มี 10 คนทักแชต','r dn')}</th></tr></thead><tbody>
     ${rows.map((r,i)=>`<tr ${lvl[2]!=='ad'?`style="cursor:pointer" onclick="setFC('${lvl[2]}',COPY.rows[${i}])"`:''}><td><span class="ell" style="display:block;max-width:460px;font-weight:500" title="${esc(r.n)}">${esc(r.n)}</span></td>
       <td class="r">${fmt(r.clicks)}</td><td class="r">${fmt(r.cust)}</td><td class="r">${fmt(r.friend)}</td><td class="r big">${fmt(r.msg)}</td><td class="r"><span class="chip ${r.clicks&&r.msg/r.clicks>=.2?'g':'n'}">${pct(r.msg,r.clicks)}</span></td></tr>`).join('')
       || `<tr><td colspan="6" class="empty">${I('mega')}<br>ยังไม่มีข้อมูล<br><span class="muted">สร้างลิงก์แบบ "ยิงแอด Facebook / Instagram" แล้วใส่ในแอด ข้อมูลจะขึ้นที่นี่</span></td></tr>`}
