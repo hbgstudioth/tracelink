@@ -239,6 +239,24 @@ details.adv summary::-webkit-details-marker{display:none}
 details.adv summary .vi{transition:transform .25s var(--e)}
 details.adv[open] summary .vi{transform:rotate(90deg)}
 
+/* funnel */
+.fn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+@media(max-width:900px){.fn{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fn-s{background:var(--sf);border-radius:16px;padding:14px 16px;position:relative}
+.fn-s:not(:last-child)::after{content:'';position:absolute;right:-9px;top:50%;width:8px;height:8px;border-top:2px solid var(--line);border-right:2px solid var(--line);transform:translateY(-50%) rotate(45deg);z-index:1}
+@media(max-width:900px){.fn-s::after{display:none}}
+.fn-h{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
+.fn-h .hi{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--bg))}
+.fn-v{display:flex;align-items:baseline;gap:8px;margin-top:8px;flex-wrap:wrap}
+.fn-v b{font-size:28px;font-weight:600;letter-spacing:-.02em}
+.fn-v span{font-size:12.5px;color:var(--mut)}
+.fn-bar{height:8px;border-radius:99px;background:var(--bg);margin-top:10px;overflow:hidden}
+.fn-bar i{display:block;height:100%;border-radius:99px;background:var(--c);transform-origin:left;animation:grow .9s var(--e) both}
+.fn-d{font-size:12px;color:var(--bad);margin-top:6px}
+.flt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:900px){.flt{grid-template-columns:1fr}}
+.fl span{display:block;font-size:12.5px;color:var(--mut);margin-bottom:5px}
+.fl select{appearance:none;-webkit-appearance:none;padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236e6a8f' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;text-overflow:ellipsis}
 /* meta panel */
 .mp{background:var(--sf);border-radius:18px;padding:16px}
 .mp-h{display:flex;gap:8px;align-items:center;font-weight:600;color:var(--navy);margin-bottom:10px;flex-wrap:wrap}
@@ -399,7 +417,7 @@ const adminKey = () => localStorage.lw_key||'';
 const Store = {
   async load(){
     if(DEMO){
-      DATA = JSON.parse(localStorage.lw_demo4||'null') || seedDemo();
+      DATA = JSON.parse(localStorage.lw_demo5||'null') || seedDemo();
       const extra = JSON.parse(localStorage.lw_demo_clicks||'[]');
       if(extra.length){ DATA.clicks.push(...extra); localStorage.lw_demo_clicks='[]'; this.saveDemo(); }
       return;
@@ -408,7 +426,7 @@ const Store = {
     const j = await r.json(); if(j.error) throw new Error(j.error);
     DATA = {links:j.links||[], clicks:(j.clicks||[]).map(c=>Array.isArray(c)?{c:c[0],t:c[1],u:{utm_campaign:c[2]||'',utm_content:c[3]||'',utm_term:c[4]||''}}:c), customers:j.customers||[]};
   },
-  saveDemo(){ localStorage.lw_demo4 = JSON.stringify(DATA); },
+  saveDemo(){ localStorage.lw_demo5 = JSON.stringify(DATA); },
   async post(body){
     const r = await fetch(CFG.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,key:adminKey()})});
     const j = await r.json(); if(j.error) throw new Error(j.error); return j;
@@ -429,26 +447,34 @@ function seedDemo(){
     mk('facebook','โพสต์โปรจมูก','โพสต์','โปรจมูก_ธค',12),
     mk('website','ปุ่มลอยทุกหน้า','ปุ่มลอยทุกหน้า','always_on',60),
     mk('website','หน้าโปร Flash Sale','หน้าโปรโมชัน','flash_sale_rhino',14)];
+  // ตั้งชื่อตามรูปแบบที่ใช้จริง: [แบรนด์][บริการ] - ช่วงฟันเนล - วัตถุประสงค์ - ABO/CBO - วันที่
+  const cr=(tag,kind,note,type,id,d)=>`${tag} ${kind}(${note}) - ${type} - id.${id} - ${d}`;
+  const N='[NN][จมูก🔵]', O='[OFL][ดึงหน้า]';
   const META = [
-    {c:'[NN][จมูก🔵] - TOF - AWN.R(B) - ABO - 141226', id:'120251306559070751', sets:[
-      {n:'LAL 1% คนทักแชท 180 วัน', ads:['VDO หมอเล่าเคสจมูก 3D','ภาพ Before-After น้องแพร']},
-      {n:'Interest ศัลยกรรม หญิง 25-40', ads:['VDO หมอเล่าเคสจมูก 3D','Carousel โปรธันวา']}]},
-    {c:'[NN][จมูก🔵] - MOF - AWN.R(B) - ABO - 011226', id:'120251306559070888', sets:[
-      {n:'Retarget ดูวิดีโอ 50%', ads:['รีวิวคนไข้ 30 วันหลังทำ','ภาพ Before-After น้องแพร']}]},
-    {c:'[OFL][ดึงหน้า] - TOF - AWN.R(LAL3%.P) - ABO - 251126', id:'120251306559071002', sets:[
-      {n:'LAL 3% ลูกค้าเก่า', ads:['VDO ดึงหน้า 15 วิ','ภาพโปรดึงหน้า']}]}];
-  const plc=['Facebook_Mobile_Feed','Instagram_Stories','Instagram_Reels','Facebook_Reels','Instagram_Feed'];
-  const metaU=()=>{ const c=pick(META), st=pick(c.sets), ad=pick(st.ads), ig=rnd()<.48;
-    return {utm_source:ig?'ig':'fb',utm_medium:'paid',utm_campaign:c.c,utm_term:st.n,utm_content:ad,campaign_id:c.id,adset_id:c.id.slice(0,-3)+String(100+c.sets.indexOf(st)),ad_id:c.id.slice(0,-4)+String(5000+st.ads.indexOf(ad)),placement:ig?pick(plc.filter(p=>p.startsWith('Insta'))):pick(plc.filter(p=>p.startsWith('Face'))),fbclid:'IwAR'+rc()}; };
-  const vol=[380,60,40,55,45,70,35], conv=[.17,.22,.25,.18,.2,.12,.2], clicks=[], customers=[];
+    {c:N+' - TOF - EGM.MSG(B) - ABO - 131126 - ADV+', w:5, sets:[
+      {n:N+' - BROAD - B25 - 44 - 131126', w:3, ads:[cr(N,'VDO','กัน','PRO','122198609114828544','041226'),cr(N,'VDO','หมอต้น','EDU','122198609114828601','051226'),cr(N,'IMG','BA น้องแพร','REVIEW','122198609114828677','061226')]},
+      {n:N+' - LAL1% MSG - B25 - 44 - 131126', w:2, ads:[cr(N,'VDO','กัน','PRO','122198609114828544','041226'),cr(N,'IMG','BA น้องแพร','REVIEW','122198609114828677','061226')]}]},
+    {c:N+' - TOF - AWN.R(B) - ABO - 141226', w:3, sets:[
+      {n:N+' - INT.ศัลยกรรม - F25 - 40 - 141226', w:2, ads:[cr(N,'VDO','หมอต้น','EDU','122198609114828601','051226'),cr(N,'CRS','โปรธันวา','PRO','122198609114828702','101226')]},
+      {n:N+' - BROAD - F20 - 35 - 141226', w:1, ads:[cr(N,'VDO','กัน','PRO','122198609114828544','041226')]}]},
+    {c:N+' - MOF - EGM.MSG(B) - CBO - 011226', w:2, sets:[
+      {n:N+' - RT.VDO50% - B25 - 54 - 011226', w:1, ads:[cr(N,'VDO','รีวิว 30 วัน','REVIEW','122198609114828755','011226'),cr(N,'IMG','BA น้องแพร','REVIEW','122198609114828677','061226')]}]},
+    {c:O+' - TOF - EGM.MSG(LAL3%.P) - ABO - 251126', w:2, sets:[
+      {n:O+' - LAL3% ลูกค้าเก่า - F35 - 55 - 251126', w:1, ads:[cr(O,'VDO','หมอ','PRO','122198609114829011','221126'),cr(O,'IMG','โปรดึงหน้า','PRO','122198609114829033','231126')]}]}];
+  const wpick=a=>{ const t=a.reduce((x,y)=>x+(y.w||1),0); let r=rnd()*t; for(const o of a){ r-=(o.w||1); if(r<0) return o; } return a[0]; };
+  const cid=c=>'1202513065'+String(59070700+META.indexOf(c)).padStart(8,'0');
+  const metaU=()=>{ const c=wpick(META), st=wpick(c.sets), ad=pick(st.ads), ig=rnd()<.48;
+    return {utm_source:ig?'ig':'fb',utm_medium:'paid',utm_campaign:c.c,utm_term:st.n,utm_content:ad,campaign_id:cid(c),adset_id:cid(c).slice(0,-2)+String(10+c.sets.indexOf(st)),ad_id:(ad.match(/id\.(\d+)/)||[])[1]||'',
+      placement:ig?pick(['Instagram_Stories','Instagram_Reels','Instagram_Feed']):pick(['Facebook_Mobile_Feed','Facebook_Reels','Facebook_Stories']),fbclid:'IwAR'+rc()}; };
+  const vol=[420,60,40,55,45,70,35], conv=[.42,.3,.33,.28,.3,.2,.3], clicks=[], customers=[];
   const names=['MEMIND','win','โอ๊ต แอบติ๊ด','F','Michael','ฤทธิกร🌻','น้องแพร','Kate','ปอนด์','Mild','ต้นข้าว','Benz','Jane','ส้มโอ','Nook','Aom','Bow','Mint','Pim','Toey','Gift','Fern','Earn','Ploy','Nan','Jeab','หมิว','แป้ง','ฝน','กิ๊ฟ','พลอย','เบลล์','มายด์','ข้าวหอม','Praew','June','Am','Ning'];
   links.forEach((l,i)=>{ for(let k=0;k<vol[i];k++){
     const t=now-Math.floor(Math.pow(rnd(),1.3)*30*DAY), u=l.source==='meta'?metaU():{...l.utm}, r=rc().slice(0,4);
     clicks.push({c:l.code,t,r,u});
-    if(rnd()<conv[i]){ const fr=rnd()<.84, tt=t+Math.floor(rnd()*4e4)+5e3;
-      customers.push({id:'U'+rc()+rc()+rc(),name:pick(names),pic:'',code:l.code,r,u,t:tt,friend:fr,followAt:fr?tt+2e4:0}); } } });
-  for(let k=0;k<9;k++){ const t=now-Math.floor(rnd()*30*DAY); customers.push({id:'U'+rc()+rc(),name:pick(names),pic:'',code:'',t,friend:true,followAt:t}); }
-  const d={links,clicks,customers}; try{localStorage.lw_demo4=JSON.stringify(d);}catch(e){} return d;
+    if(rnd()<conv[i]){ const fr=rnd()<.8, tt=t+Math.floor(rnd()*4e4)+5e3, mg=fr&&rnd()<(/EGM\.MSG/.test(u.utm_campaign||'')?.75:.5);
+      customers.push({id:'U'+rc()+rc()+rc(),name:pick(names),pic:'',code:l.code,r,u,t:tt,friend:fr,followAt:fr?tt+2e4:0,msg:mg,lastMsg:mg?tt+9e4:0}); } } });
+  for(let k=0;k<9;k++){ const t=now-Math.floor(rnd()*30*DAY), mg=rnd()<.6; customers.push({id:'U'+rc()+rc(),name:pick(names),pic:'',code:'',t,friend:true,followAt:t,msg:mg,lastMsg:mg?t+6e4:0}); }
+  const d={links,clicks,customers}; try{localStorage.lw_demo5=JSON.stringify(d);}catch(e){} return d;
 }
 
 /* ---------------- UTM ---------------- */
@@ -527,7 +553,7 @@ function setRange(k){ RANGE=k; localStorage.lw_range=k; render(); }
 
 /* ---------------- views ---------------- */
 let VIEW = (location.hash||'#home').slice(1);
-const V = {}, TITLES = {home:['ภาพรวม','ลูกค้าที่เพิ่มเพื่อน LINE มาจากไหน'],customers:['ลูกค้า','ทุกคนที่กดลิงก์และเพิ่มเพื่อน พร้อมที่มา'],create:['สร้างลิงก์','ได้ลิงก์ + QR + UTM ในครั้งเดียว'],links:['ลิงก์ทั้งหมด','ลิงก์ไหนได้ลูกค้าจริง'],campaigns:['แคมเปญ / แอด','ลูกค้ามาจากแคมเปญ ชุดโฆษณา ครีเอทีฟไหน'],settings:['ตั้งค่า','การเชื่อมต่อและวิธีใช้งาน']};
+const V = {}, TITLES = {home:['ภาพรวม','ลูกค้าที่เพิ่มเพื่อน LINE มาจากไหน'],customers:['ลูกค้า','ทุกคนที่กดลิงก์และเพิ่มเพื่อน พร้อมที่มา'],create:['สร้างลิงก์','ได้ลิงก์ + QR + UTM ในครั้งเดียว'],links:['ลิงก์ทั้งหมด','ลิงก์ไหนได้ลูกค้าจริง'],campaigns:['แคมเปญ / แอด','เลือกแคมเปญ ดูว่าคนคลิก เพิ่มเพื่อน และทักมากี่คน'],settings:['ตั้งค่า','การเชื่อมต่อและวิธีใช้งาน']};
 
 V.home = () => {
   const S = stats();
@@ -548,6 +574,7 @@ V.home = () => {
     <div class="card kpi"><div class="kh"><span class="hi">${I('check','s')}</span>เพิ่มเพื่อนแล้ว</div><div class="v" data-count="${friends}">0</div><small>${pct(friends,S.custs.length)} ของลูกค้าที่รู้ตัวตน</small></div>
     <div class="card kpi"><div class="kh"><span class="hi">${I('star','s')}</span>ช่องทางที่ดีที่สุด</div><div class="v" style="font-size:19px;margin-top:14px">${best?`<span class="src">${ico(best[0])}${srcOf(best[0]).name}</span>`:'–'}</div><small>${best?fmt(best[1].cust)+' ลูกค้า':'ยังไม่มีข้อมูล'}</small></div>
   </div>
+  <section class="card mt anim" style="--ic:#3f9a72"><div class="ch-h"><h2><span class="hi">${I('chart','s')}</span>เส้นทางลูกค้า <small>ทุกลิงก์</small></h2><button class="btn sm" onclick="go('campaigns')">ดูแยกตามแอด ${I('chev','s')}</button></div>${funnel(S.clicks,S.custs.filter(c=>c.code))}</section>
   <div class="grid g2 mt anim">
     <section class="card"><h2><span class="hi">${I('chart','s')}</span>ลูกค้ามาจากช่องทางไหน</h2><p class="hint" style="margin-top:4px">นับจากลิงก์ที่ลูกค้ากดก่อนเพิ่มเพื่อน</p>
       <div class="mt">${srcRows.length? srcRows.map(([k,v],i)=>`
@@ -575,7 +602,7 @@ function custRow(c){
   const ad = isAd(l) ? [u.utm_campaign&&'แคมเปญ: '+u.utm_campaign, u.utm_term&&'ชุดโฆษณา: '+u.utm_term, u.utm_content&&'ครีเอทีฟ: '+u.utm_content].filter(Boolean) : [];
   const sub = !l ? 'เพิ่มเพื่อนเอง ไม่ได้กดลิงก์' : isAd(l) ? 'แอด Meta'+(u.placement?' · '+esc(u.placement):'') : esc(l.place||l.name)+(l.place&&l.name!==l.place?' · '+esc(l.name):'');
   return `<div class="it"><div class="av">${c.pic?`<img src="${esc(c.pic)}" alt="" loading="lazy">`:esc((c.name||'?').slice(0,1))}</div>
-    <div class="grow"><div class="row" style="gap:8px"><span class="ell" style="font-weight:500">${esc(c.name||'ไม่ทราบชื่อ')}</span>${c.friend?'<span class="chip g">เพิ่มเพื่อนแล้ว</span>':'<span class="chip n">ยังไม่เพิ่มเพื่อน</span>'}</div>
+    <div class="grow"><div class="row" style="gap:8px"><span class="ell" style="font-weight:500">${esc(c.name||'ไม่ทราบชื่อ')}</span>${c.friend?'<span class="chip g">เพิ่มเพื่อนแล้ว</span>':'<span class="chip n">ยังไม่เพิ่มเพื่อน</span>'}${c.msg?'<span class="chip" style="background:var(--warn-s);color:var(--warn)">ส่งข้อความแล้ว</span>':''}</div>
       <div class="muted ell">${sub}</div>${ad.length?`<div class="muted ell" style="font-size:12px" title="${esc(ad.join(' · '))}">${esc(ad.join(' · '))}</div>`:''}</div>
     <div style="text-align:right;flex:none">${tag(src)}<div class="muted" style="margin-top:3px">${when(c.t)}</div></div></div>`;
 }
@@ -699,27 +726,58 @@ V.links = () => {
 async function delLink(code){ const l=linkBy(code); if(!confirm(`ลบลิงก์ "${l.name}" (${srcOf(l.source).name})?\nลิงก์นี้ยังพาไป LINE ได้ แต่จะไม่แสดงในรายการแล้ว`)) return;
   try{ await Store.deleteLink(code); render(); toast('ลบแล้ว'); }catch(e){ alert('ลบไม่สำเร็จ: '+e.message); } }
 
-/* ---- campaigns (UTM) ---- */
-let CK='utm_campaign';
+/* ---- funnel ---- */
+function funnel(clicks, custs){
+  const st=[['คลิกลิงก์','click',clicks.length,'#6c4df6'],['เข้า LINE (รู้ว่าเป็นใคร)','users',custs.length,'#7c6fd0'],
+            ['เพิ่มเพื่อน LINE','check',custs.filter(c=>c.friend).length,'#3f9a72'],['ส่งข้อความหาเรา','msg',custs.filter(c=>c.msg).length,'#e0963a']];
+  const top=Math.max(1,st[0][2]);
+  return `<div class="fn">${st.map(([t,ic,n,col],i)=>{ const prev=i?st[i-1][2]:0, drop=i&&prev?Math.round((1-n/prev)*100):0;
+    return `<div class="fn-s" style="--c:${col}">
+      <div class="fn-h"><span class="hi">${I(ic,'s')}</span><span>${t}</span></div>
+      <div class="fn-v"><b data-count="${n}">0</b><span>${i?pct(n,clicks.length)+' ของคนคลิก':'100%'}</span></div>
+      <div class="fn-bar"><i style="width:${n/top*100}%;animation-delay:${i*.1}s"></i></div>
+      ${i?`<div class="fn-d">${drop>0?'หลุด '+drop+'% จากขั้นก่อน':'ไม่หลุด'}</div>`:'<div class="fn-d">&nbsp;</div>'}</div>`;}).join('')}</div>`;
+}
+
+/* ---- campaigns (ตัวกรองแคมเปญ → ชุดโฆษณา → ครีเอทีฟ) ---- */
+let FC={camp:'',set:'',ad:'',pf:''};
+const fcMatch = (u,src,skip) => { u=u||{};
+  return (skip==='camp'||!FC.camp||u.utm_campaign===FC.camp) && (skip==='set'||!FC.set||u.utm_term===FC.set) && (skip==='ad'||!FC.ad||u.utm_content===FC.ad) && (!FC.pf||src===FC.pf); };
+function setFC(k,v){ FC[k]=v; if(k==='camp'){FC.set='';FC.ad='';} if(k==='set'){FC.ad='';} render(); }
+const shortN = s => String(s||'').replace(/^\[[^\]]+\]\[[^\]]+\]\s*-?\s*/,'');
 V.campaigns = () => {
-  const S = stats(), g = {};
-  const get = v => g[v] = g[v] || {clicks:0,cust:0,friend:0,fb:0,ig:0};
-  S.clicks.forEach(c=>{ const l=linkBy(c.c); if(!isAd(l)) return; const v=(c.u||{})[CK]; if(v) get(v).clicks++; });
-  S.custs.forEach(c=>{ const l=linkBy(c.code); if(!isAd(l)) return; const v=(c.u||{})[CK]; if(!v) return; const o=get(v); o.cust++; if(c.friend) o.friend++; o[custSource(c)==='instagram'?'ig':'fb']++; });
-  const rows = Object.entries(g).map(([n,v])=>({n,...v})).sort((a,b)=>b.cust-a.cust||b.clicks-a.clicks);
-  const max = Math.max(1,...rows.map(r=>r.cust));
-  const tabs = [['utm_campaign','แคมเปญ','mega'],['utm_term','ชุดโฆษณา','users'],['utm_content','ครีเอทีฟ','star']];
-  const cur = tabs.find(t=>t[0]===CK);
+  const S = stats();
+  const ck = S.clicks.filter(c=>isAd(linkBy(c.c))).map(c=>({...c,src:hitSource(linkBy(c.c),c.u)}));
+  const cu = S.custs.filter(c=>isAd(linkBy(c.code))).map(c=>({...c,src:custSource(c)}));
+  const opts = (key,skip) => [...new Set(ck.filter(c=>fcMatch(c.u,c.src,skip)).map(c=>(c.u||{})[key]).filter(Boolean))].sort();
+  const sel = (k,key,label,all) => { const o=opts(key,k); return `<label class="fl"><span>${label}</span><select class="inp" onchange="setFC('${k}',this.value)"><option value="">${all}</option>${o.map(v=>`<option value="${esc(v)}" ${FC[k]===v?'selected':''}>${esc(v)}</option>`).join('')}</select></label>`; };
+  const fck = ck.filter(c=>fcMatch(c.u,c.src)), fcu = cu.filter(c=>fcMatch(c.u,c.src));
+  const lvl = FC.set ? ['utm_content','ครีเอทีฟ','ad'] : FC.camp ? ['utm_term','ชุดโฆษณา','set'] : ['utm_campaign','แคมเปญ','camp'];
+  const g = {}; const get=v=>g[v]=g[v]||{clicks:0,cust:0,friend:0,msg:0};
+  fck.forEach(c=>{ const v=(c.u||{})[lvl[0]]; if(v) get(v).clicks++; });
+  fcu.forEach(c=>{ const v=(c.u||{})[lvl[0]]; if(!v) return; const o=get(v); o.cust++; if(c.friend) o.friend++; if(c.msg) o.msg++; });
+  const rows = Object.entries(g).map(([n,v])=>({n,...v})).sort((a,b)=>b.msg-a.msg||b.cust-a.cust);
+  const chips = [['camp','แคมเปญ'],['set','ชุดโฆษณา'],['ad','ครีเอทีฟ']].filter(([k])=>FC[k]);
+  COPY.rows = rows.map(r=>r.n);
   return `
   <div class="row between" style="margin-bottom:16px">${rangeSeg()}
-    <div class="seg">${tabs.map(([k,t,ic])=>`<button class="${CK===k?'on':''}" onclick="CK='${k}';render()">${I(ic,'s')} ${t}</button>`).join('')}</div></div>
-  <section class="card anim"><h2><span class="hi">${I(cur[2],'s')}</span>${cur[1]}ที่ได้ลูกค้า <small>จากลิงก์แอด Meta · Meta เติมชื่อให้เอง</small></h2>
-    <div class="tbl-wrap mt"><table class="tbl"><thead><tr><th>${cur[1]}</th><th style="width:20%"></th><th class="r">คลิก</th><th class="r">ลูกค้า</th><th class="r">${ico('facebook','sm')}</th><th class="r">${ico('instagram','sm')}</th><th class="r">เพิ่มเพื่อน</th><th class="r">ลูกค้า/คลิก</th></tr></thead><tbody>
-    ${rows.map((r,i)=>`<tr><td><span class="ell" style="display:block;max-width:420px" title="${esc(r.n)}">${esc(r.n)}</span></td>
-      <td><div class="track"><div class="fill" style="width:${r.cust/max*100}%;background:var(--vio);animation-delay:${i*.04}s"></div></div></td>
-      <td class="r">${fmt(r.clicks)}</td><td class="r big">${fmt(r.cust)}</td><td class="r">${fmt(r.fb)}</td><td class="r">${fmt(r.ig)}</td><td class="r">${fmt(r.friend)}</td><td class="r">${pct(r.cust,r.clicks)}</td></tr>`).join('')
-      || `<tr><td colspan="8" class="empty">${I('mega')}<br>ยังไม่มีข้อมูล<br><span class="muted">สร้างลิงก์แบบ "ยิงแอด Facebook / Instagram" แล้วใส่ในแอด ข้อมูลจะขึ้นที่นี่</span></td></tr>`}
-    </tbody></table></div></section>`;
+    <div class="seg"><button class="${!FC.pf?'on':''}" onclick="setFC('pf','')">FB + IG</button><button class="${FC.pf==='facebook'?'on':''}" onclick="setFC('pf','facebook')">Facebook</button><button class="${FC.pf==='instagram'?'on':''}" onclick="setFC('pf','instagram')">Instagram</button></div></div>
+  <div class="grid anim" style="gap:16px">
+  <section class="card"><h2><span class="hi">${I('search','s')}</span>เลือกดูแอด</h2>
+    <div class="flt mt">${sel('camp','utm_campaign','แคมเปญ','ทุกแคมเปญ')}${sel('set','utm_term','ชุดโฆษณา','ทุกชุดโฆษณา')}${sel('ad','utm_content','ครีเอทีฟ','ทุกครีเอทีฟ')}</div>
+    ${chips.length?`<div class="row mt">${chips.map(([k,t])=>`<span class="chip" style="padding:4px 6px 4px 11px">${t}: ${esc(shortN(FC[k]))}<button class="btn ic sm" style="width:22px;min-height:22px;border-radius:99px;box-shadow:none" onclick="setFC('${k}','')">${I('x','s')}</button></span>`).join('')}<button class="btn sm" onclick="FC={camp:'',set:'',ad:'',pf:FC.pf};render()">ล้างทั้งหมด</button></div>`:''}
+  </section>
+  <section class="card" style="--ic:#3f9a72"><h2><span class="hi">${I('chart','s')}</span>เส้นทางลูกค้า <small>${chips.length?esc(shortN(FC[chips[chips.length-1][0]])):'แอด Meta ทั้งหมด'}${FC.pf?' · '+srcOf(FC.pf).name:''}</small></h2>
+    ${funnel(fck,fcu)}</section>
+  <section class="card" style="--ic:#e0963a"><h2><span class="hi">${I(lvl[2]==='camp'?'mega':lvl[2]==='set'?'users':'star','s')}</span>แยกตาม${lvl[1]} <small>กดที่ชื่อเพื่อดูละเอียดขึ้น</small></h2>
+    <div class="tbl-wrap mt"><table class="tbl"><thead><tr><th>${lvl[1]}</th><th class="r">คลิก</th><th class="r">เข้า LINE</th><th class="r">เพิ่มเพื่อน</th><th class="r">ส่งข้อความ</th><th class="r">ทัก/คลิก</th></tr></thead><tbody>
+    ${rows.map((r,i)=>`<tr ${lvl[2]!=='ad'?`style="cursor:pointer" onclick="setFC('${lvl[2]}',COPY.rows[${i}])"`:''}><td><span class="ell" style="display:block;max-width:460px;font-weight:500" title="${esc(r.n)}">${esc(r.n)}</span></td>
+      <td class="r">${fmt(r.clicks)}</td><td class="r">${fmt(r.cust)}</td><td class="r">${fmt(r.friend)}</td><td class="r big">${fmt(r.msg)}</td><td class="r"><span class="chip ${r.clicks&&r.msg/r.clicks>=.2?'g':'n'}">${pct(r.msg,r.clicks)}</span></td></tr>`).join('')
+      || `<tr><td colspan="6" class="empty">${I('mega')}<br>ยังไม่มีข้อมูล<br><span class="muted">สร้างลิงก์แบบ "ยิงแอด Facebook / Instagram" แล้วใส่ในแอด ข้อมูลจะขึ้นที่นี่</span></td></tr>`}
+    </tbody></table></div></section>
+  <section class="card" style="--ic:#d9657f"><div class="ch-h"><h2><span class="hi">${I('users','s')}</span>ลูกค้าจากแอดที่เลือก <small>${fmt(fcu.length)} คน</small></h2></div>
+    <div class="list mt">${fcu.sort((a,b)=>b.t-a.t).slice(0,12).map(custRow).join('') || '<div class="empty">ยังไม่มีลูกค้า</div>'}</div></section>
+  </div>`;
 };
 
 /* ---- customers ---- */
@@ -756,8 +814,8 @@ V.settings = () => `
       <dt>API_URL</dt><dd class="code">${esc(CFG.API_URL)||'–'}</dd>
     </dl></section>
   ${DEMO?`<section class="card" style="--ic:#e0963a"><h2><span class="hi">${I('star','s')}</span>ข้อมูลตัวอย่าง</h2><p class="hint" style="margin-top:4px">ตอนนี้แสดงข้อมูลสมมติให้ลองใช้งาน</p>
-    <div class="row mt"><button class="btn" onclick="localStorage.removeItem('lw_demo2');boot()">สร้างข้อมูลตัวอย่างใหม่</button>
-    <button class="btn dan" onclick="if(confirm('ล้างข้อมูลตัวอย่างทั้งหมด?')){localStorage.lw_demo4=JSON.stringify({links:[],clicks:[],customers:[]});boot()}">${I('trash','s')}เริ่มจากว่างเปล่า</button></div></section>`
+    <div class="row mt"><button class="btn" onclick="localStorage.removeItem('lw_demo5');boot()">สร้างข้อมูลตัวอย่างใหม่</button>
+    <button class="btn dan" onclick="if(confirm('ล้างข้อมูลตัวอย่างทั้งหมด?')){localStorage.lw_demo5=JSON.stringify({links:[],clicks:[],customers:[]});boot()}">${I('trash','s')}เริ่มจากว่างเปล่า</button></div></section>`
   :`<section class="card" style="--ic:#d9657f"><h2><span class="hi">${I('shield','s')}</span>รหัสผู้ดูแล</h2><p class="hint" style="margin-top:4px">รหัสเดียวกับ ADMIN_KEY ใน Google Apps Script (เก็บไว้ในเบราว์เซอร์นี้)</p>
     <div class="row mt"><input class="inp" id="kIn" type="password" style="max-width:320px" value="${esc(adminKey())}"><button class="btn pri" onclick="localStorage.lw_key=$('kIn').value;boot()">บันทึก</button></div></section>`}
   </div>`;
