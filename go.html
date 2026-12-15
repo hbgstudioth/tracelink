@@ -57,18 +57,31 @@ a.btn{display:block;background:linear-gradient(135deg,#7b5cff,#5a3fe0);color:#ff
   }
   document.getElementById('btn').href = url;
 
-  if (code) {
-    var payload = JSON.stringify({action:'click', code:code, r:r, acc:acc, u:u, ref:(document.referrer||'').slice(0,300), ua:navigator.userAgent.slice(0,200)});
-    if (CFG.API_URL) {
-      try {
-        if (!(navigator.sendBeacon && navigator.sendBeacon(CFG.API_URL, new Blob([payload],{type:'text/plain'}))))
-          fetch(CFG.API_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body:payload});
-      } catch(e) {}
-    } else {
-      try { var a = JSON.parse(localStorage.lw_demo_clicks||'[]'); a.push({c:code,t:Date.now(),r:r,u:u}); localStorage.lw_demo_clicks = JSON.stringify(a); } catch(e) {}
+  // จังหวัดโดยประมาณ จาก IP ตอนกดลิงก์ (ปิดได้ด้วย GEO:false ใน config.js) รอไม่เกิน 0.7 วินาที
+  var sent = false;
+  function send(g){
+    if (sent) return; sent = true;
+    if (code) {
+      var payload = JSON.stringify({action:'click', code:code, r:r, acc:acc, u:u, g:g||{}, ref:(document.referrer||'').slice(0,300), ua:navigator.userAgent.slice(0,200)});
+      if (CFG.API_URL) {
+        try {
+          if (!(navigator.sendBeacon && navigator.sendBeacon(CFG.API_URL, new Blob([payload],{type:'text/plain'}))))
+            fetch(CFG.API_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body:payload});
+        } catch(e) {}
+      } else {
+        try { var a = JSON.parse(localStorage.lw_demo_clicks||'[]'); a.push({c:code,t:Date.now(),r:r,u:u,g:g||{}}); localStorage.lw_demo_clicks = JSON.stringify(a); } catch(e) {}
+      }
     }
+    setTimeout(function(){ location.replace(url); }, 120);
   }
-  setTimeout(function(){ location.replace(url); }, 400);
+  if (code && CFG.GEO !== false && window.fetch) {
+    var t = setTimeout(function(){ send({}); }, 700);
+    fetch('https://get.geojs.io/v1/ip/geo.json').then(function(r){ return r.json(); }).then(function(j){
+      clearTimeout(t); send({rg:String(j.region||'').slice(0,60), ct:String(j.city||'').slice(0,60), cc:String(j.country_code||'').slice(0,4)});
+    }).catch(function(){ clearTimeout(t); send({}); });
+  } else {
+    setTimeout(function(){ send({}); }, 280);
+  }
 })();
 </script>
 </body>

@@ -19,7 +19,7 @@
 const PROPS = PropertiesService.getScriptProperties();
 const SHEETS = {
   links:     ['code', 'name', 'source', 'dest', 'msg', 'created', 'deleted', 'utm', 'place', 'acc'],
-  clicks:    ['code', 't', 'r', 'utm_campaign', 'utm_content', 'utm', 'ref', 'ua', 'acc'],
+  clicks:    ['code', 't', 'r', 'utm_campaign', 'utm_content', 'utm', 'ref', 'ua', 'acc', 'geo'],
   customers: ['id', 'name', 'pic', 'code', 't', 'lastMsg', 'r', 'friend', 'followAt', 'utm', 'acc'],
   accounts:  ['id', 'name', 'oa', 'liff']
 };
@@ -71,14 +71,14 @@ function doGet(e) {
   const clickRows = rows_('clicks');
   const byR = {};
   clickRows.forEach(c => { if (c.r) byR[String(c.code) + '-' + c.r] = c; });
-  const clicks = clickRows.map(c => [String(c.code), Number(c.t), c.utm_campaign || '', c.utm_content || '', parse_(c.utm).utm_term || '']);
+  const clicks = clickRows.map(c => { const g = parse_(c.geo); return [String(c.code), Number(c.t), c.utm_campaign || '', c.utm_content || '', parse_(c.utm).utm_term || '', g.rg || '', g.cc || '']; });
   const customers = rows_('customers').map(c => {
     const k = byR[String(c.code) + '-' + c.r];
     return {
       id: c.id, name: c.name, pic: c.pic, code: String(c.code || ''), t: Number(c.t),
       friend: String(c.friend) === '1' || c.friend === true, followAt: Number(c.followAt) || 0,
       msg: !!Number(c.lastMsg), lastMsg: Number(c.lastMsg) || 0,
-      clickAt: k ? Number(k.t) : 0, acc: String(c.acc || ''),
+      clickAt: k ? Number(k.t) : 0, acc: String(c.acc || ''), g: k ? parse_(k.geo) : {},
       u: k ? parse_(k.utm) : parse_(c.utm)
     };
   });
@@ -100,7 +100,8 @@ function doPost(e) {
         const code = clean_(body.code, 12), r = clean_(body.r, 6);
         const u = body.u && typeof body.u === 'object' ? body.u : {};
         if (code) sheet_('clicks').appendRow([code, Date.now(), r, String(u.utm_campaign || '').slice(0, 200), String(u.utm_content || '').slice(0, 200),
-          JSON.stringify(u).slice(0, 2000), String(body.ref || '').slice(0, 300), String(body.ua || '').slice(0, 200), acc_(body.acc)]);
+          JSON.stringify(u).slice(0, 2000), String(body.ref || '').slice(0, 300), String(body.ua || '').slice(0, 200), acc_(body.acc),
+          JSON.stringify(body.g && typeof body.g === 'object' ? { rg: String(body.g.rg || '').slice(0, 60), ct: String(body.g.ct || '').slice(0, 60), cc: String(body.g.cc || '').slice(0, 4) } : {})]);
         return json_({ ok: true });
       }
       case 'liff': {
