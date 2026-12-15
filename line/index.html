@@ -4,31 +4,56 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>กำลังเปิด LINE...</title>
+<title>LINE</title>
 <meta property="og:title" content="เพิ่มเพื่อน LINE">
 <meta property="og:description" content="แตะเพื่อเพิ่มเพื่อนและคุยกับเราทาง LINE">
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="../config.js"></script>
 <style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:'Prompt',sans-serif;background:#f4f2fb;color:#17153a;text-align:center;padding:20px;box-sizing:border-box}
-.box{max-width:360px;width:100%;background:#fff;border-radius:26px;padding:34px 26px;box-shadow:0 2px 6px rgba(30,27,75,.06),0 22px 48px -18px rgba(60,40,140,.28);animation:in .5s cubic-bezier(.2,.8,.2,1) both}
-@keyframes in{from{opacity:0;transform:translateY(22px) scale(.97)}}
-.logo{width:68px;height:68px;border-radius:20px;background:#06C755;color:#fff;display:grid;place-items:center;margin:0 auto 18px;position:relative}
-.logo::after{content:'';position:absolute;inset:-6px;border-radius:24px;border:2px solid #06C755;opacity:0;animation:ring 1.6s infinite}
-@keyframes ring{0%{opacity:.6;transform:scale(.9)}100%{opacity:0;transform:scale(1.25)}}
-h1{font-size:19px;margin:0 0 6px;color:#1e1b4b}
-p{color:#6e6a8f;margin:0 0 22px;font-size:14px}
-a.btn{display:block;background:linear-gradient(135deg,#7b5cff,#5a3fe0);color:#fff;text-decoration:none;padding:14px;border-radius:15px;font-weight:500;font-size:16px;box-shadow:0 10px 24px -12px rgba(123,92,255,.8)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Prompt',system-ui,sans-serif;background:#fff;color:#111;text-align:center;padding:24px}
+.card{max-width:340px;width:100%;animation:in .35s ease-out both}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.av{width:84px;height:84px;border-radius:50%;margin:0 auto 14px;background:#f2f3f5;display:grid;place-items:center;font-size:30px;font-weight:600;color:#06C755;overflow:hidden;box-shadow:0 0 0 4px #fff,0 0 0 5px #e9ebee}
+.av img{width:100%;height:100%;object-fit:cover}
+.nm{font-size:20px;font-weight:600;margin:0}
+.id{color:#8a8f98;font-size:14px;margin:2px 0 26px}
+.st{display:flex;align-items:center;justify-content:center;gap:10px;color:#4b5058;font-size:15px;margin-bottom:14px}
+.sp{width:18px;height:18px;border-radius:50%;border:2.5px solid #d9f5e5;border-top-color:#06C755;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.bar{height:4px;border-radius:4px;background:#eef0f2;overflow:hidden;margin:0 auto 28px;max-width:220px}
+.bar i{display:block;height:100%;width:0;background:#06C755;border-radius:4px;animation:bar 1.2s ease-out forwards}
+@keyframes bar{to{width:92%}}
+a.btn{display:flex;align-items:center;justify-content:center;gap:8px;background:#06C755;color:#fff;text-decoration:none;padding:15px;border-radius:12px;font-weight:600;font-size:16px}
+a.btn:active{opacity:.85}
+.ft{margin-top:22px;color:#a0a5ad;font-size:12px;line-height:1.6}
+.ft b{color:#6b7078;font-weight:500}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
-<div class="box">
-  <div class="logo"><svg width="34" height="34" viewBox="0 0 24 24" fill="#fff"><path d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5 1.1-.5 5.9-3.5 8-6C21.4 14.3 22 12.7 22 11c0-4.4-4.5-8-10-8z"/></svg></div>
-  <h1>กำลังพาไปเพิ่มเพื่อน LINE...</h1>
-  <p>ถ้าไม่เปิดเอง กดปุ่มด้านล่างได้เลย</p>
-  <a class="btn" id="btn" href="#">เพิ่มเพื่อน LINE</a>
+<div class="card">
+  <div class="av" id="av"></div>
+  <p class="nm" id="nm"></p>
+  <p class="id" id="oaid">LINE Official Account</p>
+  <div class="st"><span class="sp"></span><span id="h">กำลังเปิด LINE...</span></div>
+  <div class="bar"><i></i></div>
+  <a class="btn" id="btn" href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5 1.1-.5 5.9-3.5 8-6C21.4 14.3 22 12.7 22 11c0-4.4-4.5-8-10-8z"/></svg><span id="bt">เปิดใน LINE</span></a>
+  <p class="ft" id="p">ถ้า LINE ไม่เปิดเอง แตะปุ่มด้านบน<br>ลิงก์นี้พาไปที่ <b id="ft">LINE ของเรา</b> เท่านั้น</p>
 </div>
+<script>
+(function(){
+  var C = window.LINEWHAT_CONFIG || {}, q = new URLSearchParams(location.search), st = q.get('liff.state');
+  if (st) { try { new URLSearchParams(st.replace(/^[^?]*\?/,'')).forEach(function(v,k){ if(!q.has(k)) q.set(k,v); }); } catch(e){} }
+  var name = C.BRAND || 'LINE Official', oa = '@' + String(q.get('oa') || C.LINE_OA_ID || '').replace(/^@/,'');
+  document.title = name + ' · LINE';
+  document.getElementById('nm').textContent = name;
+  document.getElementById('oaid').textContent = 'LINE Official Account' + (oa.length > 1 ? ' · ' + oa : '');
+  document.getElementById('ft').textContent = 'LINE ของ ' + name;
+  var av = document.getElementById('av');
+  if (C.LOGO_URL) { var im = new Image(); im.alt = ''; im.src = C.LOGO_URL; av.appendChild(im); } else av.textContent = name.trim().charAt(0).toUpperCase();
+})();
+</script>
 <script>
 (function(){
   var CFG = window.LINEWHAT_CONFIG || {};
