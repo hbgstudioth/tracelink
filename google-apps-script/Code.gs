@@ -21,7 +21,8 @@ const SHEETS = {
   links:     ['code', 'name', 'source', 'dest', 'msg', 'created', 'deleted', 'utm', 'place', 'acc'],
   clicks:    ['code', 't', 'r', 'utm_campaign', 'utm_content', 'utm', 'ref', 'ua', 'acc', 'geo'],
   customers: ['id', 'name', 'pic', 'code', 't', 'lastMsg', 'r', 'friend', 'followAt', 'utm', 'acc'],
-  accounts:  ['id', 'name', 'oa', 'liff']
+  accounts:  ['id', 'name', 'oa', 'liff'],
+  chats:     ['t', 'acc', 'uid', 'f', 'k', 'x']   // f: u = ลูกค้า, a = แอดมิน (ตอบผ่าน Line what)
 };
 const COL = {}; Object.keys(SHEETS).forEach(s => { COL[s] = {}; SHEETS[s].forEach((h, i) => COL[s][h] = i + 1); });
 
@@ -82,6 +83,10 @@ function doGet(e) {
       u: k ? parse_(k.utm) : parse_(c.utm)
     };
   });
+  // แชท: เก็บล่าสุด 50 ข้อความต่อคน
+  const chats = {};
+  rows_('chats').forEach(m => { const k = String(m.acc || 'main') + '|' + m.uid; (chats[k] = chats[k] || []).push({ t: Number(m.t), f: m.f === 'a' ? 'a' : 'u', k: String(m.k || 'text'), x: String(m.x || '') }); });
+  customers.forEach(c => { const a = chats[(c.acc || 'main') + '|' + c.id]; if (a) c.chat = a.slice(-50); });
   return json_({ links, clicks, customers, accounts });
 }
 
@@ -103,6 +108,21 @@ function doPost(e) {
           JSON.stringify(u).slice(0, 2000), String(body.ref || '').slice(0, 300), String(body.ua || '').slice(0, 200), acc_(body.acc),
           JSON.stringify(body.g && typeof body.g === 'object' ? { rg: String(body.g.rg || '').slice(0, 60), ct: String(body.g.ct || '').slice(0, 60), cc: String(body.g.cc || '').slice(0, 4) } : {})]);
         return json_({ ok: true });
+      }
+      case 'sendMsg': {
+        // แอดมินตอบลูกค้าจาก Line what → ส่งด้วย Messaging API (push) และเก็บลงชีต chats
+        if (!isAdmin_(body.key)) return json_({ error: 'รหัสผู้ดูแลไม่ถูกต้อง' });
+        const uid = String(body.uid || ''), acc = acc_(body.acc), text = String(body.text || '').trim().slice(0, 2000);
+        if (!/^U[0-9a-f]{32}$/.test(uid) || !text) return json_({ error: 'ข้อมูลไม่ครบ' });
+        const token = (acc && PROPS.getProperty('TOKEN_' + acc)) || PROPS.getProperty('LINE_CHANNEL_TOKEN');
+        if (!token) return json_({ error: 'ยังไม่ได้ตั้ง Channel access token' });
+        const r = UrlFetchApp.fetch('https://api.line.me/v2/bot/message/push', { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+          headers: { Authorization: 'Bearer ' + token, 'X-Line-Retry-Key': Utilities.getUuid() },
+          payload: JSON.stringify({ to: uid, messages: [{ type: 'text', text: text }] }) });
+        if (r.getResponseCode() !== 200) { let m = ''; try { m = JSON.parse(r.getContentText()).message; } catch (e) {} return json_({ error: 'LINE ไม่รับ: ' + (m || r.getResponseCode()) }); }
+        const now = Date.now();
+        sheet_('chats').appendRow([now, acc, uid, 'a', 'text', text]);
+        return json_({ ok: true, t: now });
       }
       case 'liff': {
         const uid = String(body.userId || '');
@@ -174,6 +194,10 @@ function handleLineEvent_(ev, acc) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
+    if (ev.type === 'message' && ev.message) {
+      const mt = String(ev.message.type || 'text');
+      sheet_('chats').appendRow([Date.now(), acc || 'main', uid, 'u', mt, mt === 'text' ? String(ev.message.text || '').slice(0, 2000) : '']);
+    }
     const sh = sheet_('customers'), C = COL.customers, row = findCust_(sh, uid, acc), now = Date.now();
     if (row < 0) {
       if (ev.type === 'unfollow') return;

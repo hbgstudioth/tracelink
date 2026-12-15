@@ -724,6 +724,7 @@ const Store = {
   async addLinks(arr){ if(!DEMO) await this.post({action:'saveLinks',links:arr}); RAW.links.unshift(...arr); if(DEMO) this.saveDemo(); applyAcc(); },
   async deleteLink(code){ if(!DEMO) await this.post({action:'deleteLink',code}); RAW.links=RAW.links.filter(l=>l.code!==code); if(DEMO) this.saveDemo(); applyAcc(); },
   async updateLink(code,patch){ if(!DEMO) await this.post({action:'updateLink',code,...patch}); Object.assign(RAW.links.find(l=>l.code===code),patch); if(DEMO) this.saveDemo(); applyAcc(); },
+  async sendChat(c,text){ if(DEMO) return {t:Date.now()}; return await this.post({action:'sendMsg',acc:accOfCust(c),uid:c.id,text}); },
   async saveAccounts(list){ if(!DEMO) await this.post({action:'saveAccounts',accounts:list}); RAW.accounts=list; if(DEMO) this.saveDemo(); applyAcc(); }
 };
 
@@ -971,7 +972,7 @@ const CHAT_T=[
   [['u','[สติกเกอร์]'],['u','ราคาเริ่มต้นเท่าไหร่คะ'],['a','เริ่มต้นที่ 29,900 บาทค่ะ รวมค่าปรึกษาและติดตามผลแล้วค่ะ']]];
 const CHAT_X={};
 function chatOf(c){
-  if(c.chat) return c.chat; if(CHAT_X[c.id]) return CHAT_X[c.id];
+  if(c.chat) return c.chat; if(CHAT_X[c.id]) return CHAT_X[c.id]; if(!DEMO) return CHAT_X[c.id]=[];
   let h=0; for(const ch of String(c.id)) h=(h*31+ch.charCodeAt(0))>>>0;
   const tpl=CHAT_T[h%CHAT_T.length], t0=c.lastMsg||c.t||Date.now(); let t=t0-50e3;
   return CHAT_X[c.id]=tpl.map(([f,x])=>{ t+=40e3+(h%7)*9e3; const k=x==='[รูปภาพ]'?'image':x==='[สติกเกอร์]'?'sticker':'text'; return {t,f,k,x:k==='text'?x:''}; });
@@ -979,7 +980,7 @@ function chatOf(c){
 function chatBody(c){
   let lastD='';
   return chatOf(c).map(m=>{ const d=new Date(m.t).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'}), dh=d!==lastD?`<div class="ch-d"><span>${d}</span></div>`:''; lastD=d;
-    const body=m.k==='sticker'?`<span class="ch-k">${I('star','s')} สติกเกอร์</span>`:m.k==='image'?`<span class="ch-k">${I('layers','s')} รูปภาพ</span>`:esc(m.x);
+    const KL={sticker:['star','สติกเกอร์'],image:['layers','รูปภาพ'],video:['layers','วิดีโอ'],audio:['msg','ข้อความเสียง'],file:['doc','ไฟล์'],location:['pin','ตำแหน่ง']}, body=m.k==='text'?esc(m.x):`<span class="ch-k">${I((KL[m.k]||['msg'])[0],'s')} ${(KL[m.k]||[0,m.k])[1]}</span>`;
     return `${dh}<div class="ch-m ${m.f==='a'?'me':''}">${m.f==='a'?'':`<div class="av s">${c.pic?`<img src="${esc(c.pic)}" alt="">`:esc((c.name||'?').slice(0,1))}</div>`}<div class="ch-b">${body}</div><small>${new Date(m.t).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})}${m.f==='a'?'<br>แอดมิน':''}</small></div>`; }).join('');
 }
 function showChat(id){
@@ -992,14 +993,17 @@ function showChat(id){
       <button class="btn ic sm" onclick="closeModal()" title="ปิด">${I('x','s')}</button></header>
     <div class="ch-l" id="chL">${chatBody(c)}</div>
     <div class="ch-in"><input class="inp" id="chIn" placeholder="พิมพ์ตอบลูกค้า..." onkeydown="if(event.key==='Enter')sendChat('${esc(c.id)}')"><button class="btn pri" onclick="sendChat('${esc(c.id)}')">${I('msg','s')}ส่ง</button></div>
-    <p class="muted ch-n">${I('shield','s')} ข้อความแอดมินที่เห็นที่นี่ คือข้อความที่ตอบผ่าน Line what เท่านั้น ถ้าตอบใน LINE OA Manager ข้อความนั้นจะไม่ขึ้นที่นี่ <a href="https://chat.line.biz/" target="_blank" rel="noopener">เปิด LINE OA Manager</a></p>
+    <p class="muted ch-n">${I('shield','s')} ข้อความที่ส่งจากที่นี่นับรวมในโควตาข้อความรายเดือนของ LINE OA · ข้อความแอดมินที่เห็นที่นี่ คือข้อความที่ตอบผ่าน Line what เท่านั้น ถ้าตอบใน LINE OA Manager ข้อความนั้นจะไม่ขึ้นที่นี่ <a href="https://chat.line.biz/" target="_blank" rel="noopener">เปิด LINE OA Manager</a></p>
   </div>`;
   $('modal').classList.add('on'); const L=$('chL'); L.scrollTop=L.scrollHeight;
 }
-function sendChat(id){
-  const c=DATA.customers.find(x=>String(x.id)===String(id)), i=$('chIn'), x=(i.value||'').trim(); if(!c||!x) return;
-  if(!DEMO){ toast('ยังไม่เปิดส่งข้อความจริง (มอคอัพ)'); return; }
-  chatOf(c).push({t:Date.now(),f:'a',k:'text',x}); i.value=''; $('chL').innerHTML=chatBody(c); $('chL').scrollTop=1e9; i.focus();
+let CH_BUSY=false;
+async function sendChat(id){
+  const c=DATA.customers.find(x=>String(x.id)===String(id)), i=$('chIn'), x=(i.value||'').trim(); if(!c||!x||CH_BUSY) return;
+  CH_BUSY=true; i.disabled=true;
+  try{ const r=await Store.sendChat(c,x); chatOf(c).push({t:r.t||Date.now(),f:'a',k:'text',x}); i.value=''; $('chL').innerHTML=chatBody(c); $('chL').scrollTop=1e9; }
+  catch(e){ toast('ส่งไม่สำเร็จ: '+e.message); }
+  finally{ CH_BUSY=false; i.disabled=false; i.focus(); }
 }
 
 /* ---- create ---- */
