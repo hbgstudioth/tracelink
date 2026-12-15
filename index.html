@@ -487,6 +487,21 @@ body.sb-min .sb{overflow:visible}
 .at-c>.at-h b{color:#b86e14}.at-s>.at-h b{color:#1f7a52}
 [data-theme=dark] .at-c>.at-h b{color:#f0b66a}[data-theme=dark] .at-s>.at-h b{color:#6fd3a5}
 .at-c>.at-h .at-i,.at-s>.at-h .at-i{display:none}
+
+/* ผลลัพธ์ลิงก์แอด */
+.rs{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.rs-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px}
+.rs-c{--lc:#e0963a;border-radius:20px;padding:12px;background:color-mix(in srgb,#e0963a 7%,var(--bg));box-shadow:inset 4px 0 0 #e0963a;display:flex;flex-direction:column;gap:10px}
+.rs-s{border-radius:16px;padding:10px 12px;background:color-mix(in srgb,#2f9e6e 6%,var(--bg));box-shadow:inset 4px 0 0 #2f9e6e;display:flex;flex-direction:column;gap:6px}
+.rs-h{display:flex;align-items:center;gap:8px;min-width:0}.rs-h b{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rs-r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:6px 14px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--bg)}
+.rs-m{display:flex;align-items:center;gap:8px;min-width:0}.rs-n{flex:1;min-width:0;font-weight:500}
+.rs-u{display:flex;align-items:center;gap:6px;min-width:0}
+.rs-u code{flex:1;min-width:0;font:12.5px ui-monospace,Menlo,monospace;background:var(--sf);padding:7px 10px;border-radius:10px;color:var(--ink)}
+.rs-p{grid-column:1/-1;display:none;align-items:flex-start;gap:8px}
+.rs-p .code{flex:1;font-size:12px;margin:0}
+.rs.showp .rs-p{display:flex}
+@media(max-width:1100px){.rs-r{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -765,7 +780,9 @@ function baseLink(l){
   return baseUrl()+'line/?'+l.code+(main?'':'&a='+encodeURIComponent(a.id)+'&oa='+encodeURIComponent(String(a.oa||'').replace('@',''))+(a.liff?'&lf='+encodeURIComponent(a.liff):''));
 }
 // ลิงก์ที่ตั้งชื่อเอง (โพสต์ เว็บ Caption) ไม่ต้องพก UTM ไว้ในลิงก์ ระบบรู้จากรหัสลิงก์อยู่แล้ว ส่วนปุ่ม CTA ต้องมีค่าที่ Meta เติม
-const fullLink = l => { if(!(isAd(l) && !isCaption(l))) return baseLink(l); const q=utmString(l.utm); return baseLink(l)+(q?'&'+q:''); };
+// พารามิเตอร์ของปุ่ม CTA: เอาเฉพาะค่าที่ Meta เติมให้ ชื่อที่ระบุเองไม่ต้องใส่ (ระบบรู้จากรหัสลิงก์) พารามิเตอร์จึงสั้นและอ่านง่าย
+const ctaParams = l => { const u=l.utm||{}, o={}; Object.keys(u).forEach(k=>{ if(String(u[k]).includes('{{')||k==='utm_medium'||k==='link_spot') o[k]=u[k]; }); return utmString(o); };
+const fullLink = l => { if(!(isAd(l) && !isCaption(l))) return baseLink(l); const q=ctaParams(l); return baseLink(l)+(q?'&'+q:''); };
 function qrData(text, cell=6){ try{ const q=qrcode(0,'M'); q.addData(text); q.make(); return q.createDataURL(cell,2);}catch(e){return '';} }
 function toast(m){ const t=$('toast'); t.innerHTML=I('check')+esc(m); t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),1900); }
 async function copyText(text, btn){
@@ -1039,7 +1056,8 @@ function updPreview(){
   const d=draftLinks(), err=draftErr(), n=$('cnt'), pv=$('pv');
   const lv=F.kind==='meta'?adLeaves():[], cn0=new Set(lv.map(x=>x.camp).filter(Boolean)).size, cn=Math.max(cn0,F.kind==='meta'?F.ad.camps.length:0), sn=F.kind==='meta'?F.ad.camps.reduce((a,c)=>a+c.sets.length,0):0, kn=lv.length;
   if(n) n.innerHTML = d.length ? `จะได้ <b>${d.length}</b> ลิงก์${F.kind==='meta'&&(cn||sn||kn)?` <span class="muted">(${[cn&&cn+' แคมเปญ',sn&&sn+' ชุดโฆษณา',kn&&kn+' ครีเอทีฟ'].filter(Boolean).join(' · ')}${F.ad.spots.length>1?' × 2 ตำแหน่ง':''})</span>`:''}` : `<span style="color:var(--warn)">${I('pin','s')} ${err}</span>`;
-  if(pv) pv.innerHTML = d.map(x=>{ const q=utmString(x.utm); return `<div style="margin-bottom:10px"><div class="row" style="gap:8px;margin-bottom:4px">${ico(x.source,'sm')}<b style="font-size:13px">${esc(x.name)}</b>${x.spot==='caption'?'<span class="chip n">ใช้ลิงก์เต็มหลังสร้าง</span>':''}</div>
+  const dq=d.filter(x=>x.spot==='cta');
+  if(pv) pv.innerHTML = (dq.length?'':`<p class="muted">${I('check','s')} ลิงก์ที่ได้จะเป็นลิงก์สั้น เช่น ${esc(baseUrl())}line/?ab12cd ไม่มีพารามิเตอร์ต่อท้าย ระบบรู้ที่มาจากรหัสลิงก์เอง</p>`) + dq.map(x=>{ const q=ctaParams({utm:x.utm}); return `<div style="margin-bottom:10px"><div class="row" style="gap:8px;margin-bottom:4px">${ico(x.source,'sm')}<b style="font-size:13px">${esc(x.name)}</b>${x.spot==='caption'?'<span class="chip n">ใช้ลิงก์เต็มหลังสร้าง</span>':''}</div>
       <div class="row" style="align-items:center;flex-wrap:nowrap"><div class="code" style="flex:1">${hiDyn(q)}</div>${copyBtn(q,'คัดลอก','sm pri')}</div></div>`; }).join('')
     + (F.kind==='meta' && d.some(x=>x.spot==='cta') ? `<p class="muted">ของปุ่ม CTA: วางในช่อง <b>พารามิเตอร์ URL</b> ได้เลย ส่วนช่อง URL เว็บไซต์ จะได้หลังกดสร้างลิงก์</p>` : '') || '<span class="muted">ยังไม่มี</span>';
 }
@@ -1059,7 +1077,7 @@ const isCaption = l => (l.utm||{}).link_spot==='caption' || l.spot==='caption';
 function adInfo(u){ return [['mega','แคมเปญ',u.utm_campaign],['users','ชุดโฆษณา',u.utm_term],['star','ครีเอทีฟ',u.utm_content]]
   .map(([ic,t,v])=>`<div>${I(ic,'s')}<span class="muted" style="flex:none">${t}:</span><span class="ell">${v?(/\{\{/.test(v)?'<span class="muted">Meta เติมให้อัตโนมัติ</span>':esc(v)):'—'}</span></div>`).join(''); }
 function metaPanel(l){
-  const base=baseLink(l), u=l.utm||{}, q=utmString(u), full=isCaption(l)?base:base+'&'+q;
+  const base=baseLink(l), u=l.utm||{}, q=isCaption(l)?utmString(u):ctaParams(l), full=isCaption(l)?base:base+'&'+q;
   if(isCaption(l)) return `
   <div class="mp">
     <div class="mp-h">${I('doc','s')} ลิงก์สำหรับ Caption แอด <span class="muted">· วางในข้อความหลักของแอด</span></div>
@@ -1067,7 +1085,7 @@ function metaPanel(l){
     <div class="mp-f"><div><b>ลิงก์สำหรับวางใน Caption</b><div class="code">${esc(full)}</div></div>${copyBtn(full,'คัดลอก','sm pri')}</div>
     <p class="muted">ลิงก์นี้ผูกกับแอดตัวนี้แล้ว ใช้ได้กับแอดนี้ตัวเดียว ถ้าจะใช้กับแอดอื่น ให้สร้างลิงก์ใหม่</p>
   </div>`;
-  const rows = Object.entries(u).filter(([k])=>k!=='link_spot');
+  const rows = [...new URLSearchParams(q.replace(/\{\{/g,'%7B%7B').replace(/\}\}/g,'%7D%7D'))].filter(([k])=>k!=='link_spot');
   return `
   <div class="mp">
     <div class="mp-h">${I('click','s')} ปุ่ม CTA · วางใน Meta Ads Manager <span class="muted">· ระดับโฆษณา → ปลายทาง → URL เว็บไซต์</span></div>
@@ -1084,10 +1102,34 @@ function metaPanel(l){
 function showMeta(code){ const l=linkBy(code);
   $('modalBox').innerHTML=`<div style="text-align:left"><div class="ch-h"><h2 style="color:var(--navy)">${esc(l.name)}</h2><button class="btn sm ic" onclick="closeModal()">${I('x','s')}</button></div>${metaPanel(l)}</div>`;
   $('modalBox').style.maxWidth='720px'; $('modal').classList.add('on'); }
+/* ผลลัพธ์ลิงก์แอด: จัดกลุ่ม แคมเปญ → ชุดโฆษณา → ครีเอทีฟ ดูง่าย คัดลอกได้ทีละแถว */
+let SHOWP=false;
+function togP(){ SHOWP=!SHOWP; document.querySelectorAll('.rs').forEach(e=>e.classList.toggle('showp',SHOWP)); const b=$('pBtn'); if(b) b.innerHTML=I(SHOWP?'x':'chev','s')+(SHOWP?'ซ่อนพารามิเตอร์ URL ทั้งหมด':'แสดงพารามิเตอร์ URL ทั้งหมด'); }
+function adResult(){
+  const ads=LAST.filter(isAd); if(!ads.length) return '';
+  const dyn=v=>!v||String(v).includes('{{'), nm=v=>dyn(v)?'<span class="muted">Meta เติมให้อัตโนมัติ</span>':esc(shortN(v)||v);
+  const g=new Map(); ads.forEach(l=>{ const u=l.utm||{}, c=dyn(u.utm_campaign)?'':u.utm_campaign, st=dyn(u.utm_term)?'':u.utm_term;
+    if(!g.has(c)) g.set(c,new Map()); const m=g.get(c); if(!m.has(st)) m.set(st,[]); m.get(st).push(l); });
+  const allTxt=ads.map(l=>{ const u=l.utm||{}; return [l.name, baseLink(l), isCaption(l)?'':'พารามิเตอร์ URL: '+ctaParams(l)].filter(Boolean).join('\n'); }).join('\n\n');
+  const hasCta=ads.some(l=>!isCaption(l));
+  let n=0;
+  return `<div class="rs ${SHOWP?'showp':''}">
+    <div class="rs-bar">${hasCta?`<button class="btn sm" id="pBtn" onclick="togP()">${I(SHOWP?'x':'chev','s')}${SHOWP?'ซ่อนพารามิเตอร์ URL ทั้งหมด':'แสดงพารามิเตอร์ URL ทั้งหมด'}</button>`:''}${copyBtn(allTxt,'คัดลอกทั้งหมด','sm')}
+      <span class="muted" style="margin-left:auto">ปุ่ม CTA: วางลิงก์ในช่อง <b>URL เว็บไซต์</b> และพารามิเตอร์ในช่อง <b>พารามิเตอร์ URL</b> · Caption: วางลิงก์ในข้อความแอด</span></div>
+    ${[...g].map(([c,sets])=>`<div class="rs-c"><div class="rs-h"><span class="at-t" style="--lc:#e0963a">CAMPAIGN</span><b>${nm(c)}</b></div>
+      ${[...sets].map(([st,ls])=>`<div class="rs-s"><div class="rs-h"><span class="at-t" style="--lc:#2f9e6e">AD SET</span><b>${nm(st)}</b></div>
+        ${ls.map(l=>{ n++; const u=l.utm||{}, cap=isCaption(l), url=baseLink(l), q=ctaParams(l); return `<div class="rs-r">
+          <div class="rs-m"><span class="at-t" style="--lc:#7c5cf0">ครีเอทีฟ</span><span class="rs-n ell">${nm(u.utm_content)}</span><span class="chip ${cap?'n':''}">${cap?'Caption':'ปุ่ม CTA'}</span></div>
+          <div class="rs-u"><code class="ell">${esc(url)}</code>${copyBtn(url,'คัดลอกลิงก์','sm pri')}${cap?'':`<button class="btn sm ic" title="วิธีใส่ใน Meta ทีละช่อง" onclick="showMeta('${l.code}')">${I('mega','s')}</button>`}</div>
+          ${cap?'':`<div class="rs-p"><div class="code">${hiDyn(q)}</div>${copyBtn(q,'คัดลอกพารามิเตอร์','sm')}</div>`}
+        </div>`; }).join('')}</div>`).join('')}</div>`).join('')}
+  </div>`;
+}
 const resultCard = () => `
   <section class="card res" style="margin-bottom:16px">
     <div class="ch-h"><h2><span class="hi" style="color:var(--ok);background:var(--ok-s)">${I('check','s')}</span>ได้ลิงก์แล้ว ${LAST.length} ลิงก์</h2><button class="btn sm ic" onclick="LAST=[];render()">${I('x','s')}</button></div>
-    ${LAST.map((l,i)=>{const full=fullLink(l); return isAd(l) ? `<div class="mt">${metaPanel(l)}</div>` : `
+    ${adResult()}
+    ${LAST.filter(l=>!isAd(l)).map((l,i)=>{const full=fullLink(l); return `
       <div class="res-it"><img src="${qrData(full,4)}" alt="QR">
         <div style="min-width:0"><div class="row">${LAST.length>1?`<span class="chip">ลิงก์ ${String.fromCharCode(65+i)}</span>`:''}${tag(l.source)}<b>${esc(l.place||l.name)}</b><span class="chip n">#${l.code}</span></div>
           <div class="code" style="margin-top:10px">${esc(full)}</div>
