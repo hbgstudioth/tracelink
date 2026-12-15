@@ -677,8 +677,8 @@ function drawAccSel(){
 const Store = {
   async load(){
     if(DEMO){
-      try{ ['lw_demo6','lw_demo7'].forEach(k=>localStorage.removeItem(k)); }catch(e){}
-      if(!RAW._mem) RAW = JSON.parse(localStorage.lw_demo8||'null') || seedDemo();
+      try{ ['lw_demo6','lw_demo7','lw_demo8'].forEach(k=>localStorage.removeItem(k)); }catch(e){}
+      if(!RAW._mem) RAW = JSON.parse(localStorage.lw_demo9||'null') || seedDemo();
       RAW.accounts = RAW.accounts||[];
       const extra = JSON.parse(localStorage.lw_demo_clicks||'[]');
       if(extra.length){ RAW.clicks.push(...extra); localStorage.lw_demo_clicks='[]'; this.saveDemo(); }
@@ -690,7 +690,7 @@ const Store = {
     applyAcc();
   },
   // โหมดตัวอย่าง: ถ้าเบราว์เซอร์เก็บไม่พอ ก็ทำงานต่อในหน่วยความจำได้ ไม่ให้สร้างลิงก์ล้ม
-  saveDemo(){ try{ localStorage.lw_demo8 = JSON.stringify(RAW); }catch(e){ RAW._mem=true; try{ localStorage.removeItem('lw_demo8'); }catch(_){} } },
+  saveDemo(){ try{ localStorage.lw_demo9 = JSON.stringify(RAW); }catch(e){ RAW._mem=true; try{ localStorage.removeItem('lw_demo9'); }catch(_){} } },
   async post(body){
     const r = await fetch(CFG.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,key:adminKey()})});
     const j = await r.json(); if(j.error) throw new Error(j.error); return j;
@@ -721,6 +721,12 @@ function seedDemo(){
     mk('website','หน้าโปร Flash Sale','หน้าโปรโมชัน','flash_sale_rhino',14),
     {code:rc(),name:'Caption · VDO(กัน) - PRO',place:'Caption',source:'meta',dest:'friend',msg:'',created:now-10*DAY,
      utm:{utm_source:'meta',utm_medium:'paid',link_spot:'caption',utm_campaign:'[NN][จมูก🔵] - TOF - EGM.MSG(B) - ABO - 131126 - ADV+',utm_term:'[NN][จมูก🔵] - BROAD - B25 - 44 - 131126',utm_content:'[NN][จมูก🔵] VDO(กัน) - PRO - id.122198609114828544 - 041226'}}];
+  // ตัวอย่าง: 1 แคมเปญ หลายชุดโฆษณา หลายครีเอทีฟ วางทั้ง Caption และคอมเมนต์ (ครีเอทีฟละ 1 ลิงก์ต่อตำแหน่ง)
+  { const C='[OFL][ดึงหน้า] - TOF - EGM.MSG(B) - ABO - 081226', T=[
+      ['[OFL][ดึงหน้า] - BROAD - F25 - 45 - 081226',['[OFL][ดึงหน้า] VDO(หมอเอ) - PRO - id.122198609114829001 - 081226','[OFL][ดึงหน้า] IMG(BA คุณมิ้น) - REVIEW - id.122198609114829002 - 081226','[OFL][ดึงหน้า] CRS(โปรปีใหม่) - PRO - id.122198609114829003 - 091226']],
+      ['[OFL][ดึงหน้า] - INT.ความงาม - F30 - 50 - 081226',['[OFL][ดึงหน้า] VDO(หมอเอ) - PRO - id.122198609114829001 - 081226','[OFL][ดึงหน้า] VDO(รีวิว 7 วัน) - REVIEW - id.122198609114829004 - 101226']]];
+    T.forEach(([st,crs],si)=>crs.forEach((c,ci)=>['caption','comment'].forEach(sp=>links.push({code:rc(),name:(sp==='caption'?'Caption':'คอมเมนต์')+' · '+c.split(' - ')[0].replace(/^\[[^\]]*\]\[[^\]]*\]\s*/,''),place:sp==='caption'?'Caption':'คอมเมนต์',source:'meta',dest:'friend',msg:'',spot:sp,created:now-(7-si)*DAY,
+      utm:{utm_source:'meta',utm_medium:'paid',link_spot:sp,utm_campaign:C,utm_term:st,utm_content:c}})))); }
   // ตั้งชื่อตามรูปแบบที่ใช้จริง: [แบรนด์][บริการ] - ช่วงฟันเนล - วัตถุประสงค์ - ABO/CBO - วันที่
   const cr=(tag,kind,note,type,id,d)=>`${tag} ${kind}(${note}) - ${type} - id.${id} - ${d}`;
   const N='[NN][จมูก🔵]', O='[OFL][ดึงหน้า]';
@@ -742,7 +748,7 @@ function seedDemo(){
       placement:ig?pick(['Instagram_Stories','Instagram_Reels','Instagram_Feed']):pick(['Facebook_Mobile_Feed','Facebook_Reels','Facebook_Stories']),fbclid:'IwAR'+rc()}; };
   const vol=[420,60,40,55,45,70,35,48], conv=[.42,.3,.33,.28,.3,.2,.3,.36], clicks=[], customers=[];
   const names=['MEMIND','win','โอ๊ต แอบติ๊ด','F','Michael','ฤทธิกร🌻','น้องแพร','Kate','ปอนด์','Mild','ต้นข้าว','Benz','Jane','ส้มโอ','Nook','Aom','Bow','Mint','Pim','Toey','Gift','Fern','Earn','Ploy','Nan','Jeab','หมิว','แป้ง','ฝน','กิ๊ฟ','พลอย','เบลล์','มายด์','ข้าวหอม','Praew','June','Am','Ning'];
-  links.forEach((l,i)=>{ for(let k=0;k<vol[i];k++){
+  links.forEach((l,i)=>{ const nv=vol[i]??(10+Math.floor(rnd()*32)); if(conv[i]==null) conv[i]=.3+rnd()*.15; for(let k=0;k<nv;k++){
     const t=now-Math.floor(Math.pow(rnd(),1.3)*30*DAY), u=(l.source==='meta'&&!l.utm.link_spot)?metaU():{...l.utm}, r=rc().slice(0,4);
     const g=demoGeo(rnd); clicks.push({c:l.code,t,r,u,g});
     if(rnd()<conv[i]){ const fr=rnd()<.8, tt=t+Math.floor(rnd()*4e4)+5e3, mg=fr&&rnd()<(/EGM\.MSG/.test(u.utm_campaign||'')?.75:.5);
@@ -752,7 +758,7 @@ function seedDemo(){
   const accounts=[{id:'main',name:CFG.BRAND||'ONE Clinic',oa:CFG.LINE_OA_ID||'@127wtfmz',liff:CFG.LIFF_ID||''},{id:'acc2',name:'บัญชีที่ 2 (ตัวอย่าง)',oa:'@example2',liff:''}];
   links.forEach((l,i)=>{ l.acc=[4,6].includes(i)?'acc2':'main'; });
   customers.forEach((c,i)=>{ if(!c.code) c.acc=i%3?'main':'acc2'; });
-  const d={links,clicks,customers,accounts}; try{['lw_demo6','lw_demo7'].forEach(k=>localStorage.removeItem(k));localStorage.lw_demo8=JSON.stringify(d);}catch(e){d._mem=true;} return d;
+  const d={links,clicks,customers,accounts}; try{['lw_demo6','lw_demo7','lw_demo8'].forEach(k=>localStorage.removeItem(k));localStorage.lw_demo9=JSON.stringify(d);}catch(e){d._mem=true;} return d;
 }
 
 /* ---------------- UTM ---------------- */
@@ -1122,13 +1128,13 @@ function adResult(){
   const hasCta=ads.some(l=>!isCaption(l));
   let n=0;
   return `<div class="rs ${SHOWP?'showp':''}">
-    <div class="rs-bar">${hasCta?`<button class="btn sm" id="pBtn" onclick="togP()">${I(SHOWP?'x':'chev','s')}${SHOWP?'ซ่อนพารามิเตอร์ URL ทั้งหมด':'แสดงพารามิเตอร์ URL ทั้งหมด'}</button>`:''}${copyBtn(allTxt,'คัดลอกทั้งหมด','sm')}
+    <div class="rs-bar">${hasCta?`<button class="btn sm" id="pBtn" onclick="togP()">${I(SHOWP?'x':'chev','s')}${SHOWP?'ซ่อนพารามิเตอร์ URL ทั้งหมด':'แสดงพารามิเตอร์ URL ทั้งหมด'}</button>`:''}${copyBtn(allTxt,'คัดลอกทั้งหมด','sm')}<button class="btn sm" onclick="go('links')">${I('pen','s')}แก้ไขภายหลังได้ที่ ลิงก์ที่สร้างแล้ว</button>
       <span class="muted" style="margin-left:auto">ปุ่ม CTA: วางลิงก์ในช่อง <b>URL เว็บไซต์</b> และพารามิเตอร์ในช่อง <b>พารามิเตอร์ URL</b> · Caption / คอมเมนต์: วางลิงก์ในข้อความหรือคอมเมนต์ของแอด</span></div>
     ${[...g].map(([c,sets])=>`<div class="rs-c"><div class="rs-h"><span class="at-t" style="--lc:#e0963a">CAMPAIGN</span><b>${nm(c)}</b></div>
       ${[...sets].map(([st,ls])=>`<div class="rs-s"><div class="rs-h"><span class="at-t" style="--lc:#2f9e6e">AD SET</span><b>${nm(st)}</b></div>
         ${ls.map(l=>{ n++; const u=l.utm||{}, cap=isCaption(l), url=baseLink(l), q=ctaParams(l); return `<div class="rs-r">
           <div class="rs-m"><span class="at-t" style="--lc:#7c5cf0">ครีเอทีฟ</span><span class="rs-n ell">${nm(u.utm_content)}</span>${spChip(spotOf(l))}</div>
-          <div class="rs-u"><code class="ell">${esc(url)}</code>${copyBtn(url,'คัดลอกลิงก์','sm pri')}${cap?'':`<button class="btn sm" title="ดูวิธีใส่ลิงก์และพารามิเตอร์ใน Meta ทีละช่อง" onclick="showMeta('${l.code}')">${I('mega','s')}<span class="bt">วิธีใส่ใน Meta</span></button>`}</div>
+          <div class="rs-u"><code class="ell">${esc(url)}</code>${copyBtn(url,'คัดลอกลิงก์','sm pri')}${cap?'':`<button class="btn sm" title="ดูวิธีใส่ลิงก์และพารามิเตอร์ใน Meta ทีละช่อง" onclick="showMeta('${l.code}')">${I('mega','s')}<span class="bt">วิธีใส่ใน Meta</span></button>`}<button class="btn sm ic" title="แก้ไขชื่อแคมเปญ / ชุดโฆษณา / ครีเอทีฟ" onclick="editLink('${l.code}')">${I('pen','s')}</button></div>
           ${cap?'':`<div class="rs-p"><div class="code">${hiDyn(q)}</div>${copyBtn(q,'คัดลอกพารามิเตอร์','sm')}</div>`}
         </div>`; }).join('')}</div>`).join('')}</div>`).join('')}
   </div>`;
@@ -1346,7 +1352,7 @@ V.settings = () => `
       <dt>API_URL</dt><dd class="code">${esc(CFG.API_URL)||'–'}</dd>
     </dl></section>
   ${DEMO?`<section class="card" style="--ic:#e0963a"><h2><span class="hi">${I('star','s')}</span>ข้อมูลตัวอย่าง</h2><p class="hint" style="margin-top:4px">ตอนนี้แสดงข้อมูลสมมติให้ลองใช้งาน</p>
-    <div class="row mt"><button class="btn" onclick="RAW={links:[],clicks:[],customers:[],accounts:[]};try{localStorage.removeItem('lw_demo8')}catch(e){};boot()">สร้างข้อมูลตัวอย่างใหม่</button>
+    <div class="row mt"><button class="btn" onclick="RAW={links:[],clicks:[],customers:[],accounts:[]};try{localStorage.removeItem('lw_demo9')}catch(e){};boot()">สร้างข้อมูลตัวอย่างใหม่</button>
     <button class="btn dan" onclick="if(confirm('ล้างข้อมูลตัวอย่างทั้งหมด?')){RAW={links:[],clicks:[],customers:[],accounts:RAW.accounts,_mem:RAW._mem};Store.saveDemo();boot()}">${I('trash','s')}เริ่มจากว่างเปล่า</button></div></section>`
   :`<section class="card" style="--ic:#d9657f"><h2><span class="hi">${I('shield','s')}</span>รหัสผู้ดูแล</h2><p class="hint" style="margin-top:4px">รหัสเดียวกับ ADMIN_KEY ใน Google Apps Script (เก็บไว้ในเบราว์เซอร์นี้)</p>
     <div class="row mt"><input class="inp" id="kIn" type="password" style="max-width:320px" value="${esc(adminKey())}"><button class="btn pri" onclick="localStorage.lw_key=$('kIn').value;boot()">บันทึก</button></div></section>`}
