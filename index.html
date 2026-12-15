@@ -290,6 +290,21 @@ details.adv[open] summary .vi{transform:rotate(90deg)}
 .cc-j b{display:block;font-weight:500;color:var(--mut)}
 .cc-j .on b{color:var(--ink)}
 .cc-j>div{overflow:visible}.cc-j small{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.cc-chat{align-self:flex-start;margin-top:-2px}
+.ch{display:flex;flex-direction:column;gap:12px;text-align:left}
+.ch-h{display:flex;align-items:center;gap:11px}
+.ch-l{height:min(52vh,460px);overflow:auto;background:var(--sf2);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.ch-d{text-align:center;font-size:11.5px;color:var(--mut)}.ch-d span{background:var(--bg);padding:2px 10px;border-radius:99px}
+.ch-m{display:flex;align-items:flex-end;gap:7px;max-width:84%}
+.ch-m.me{align-self:flex-end;flex-direction:row-reverse}
+.ch-m .av.s{width:28px;height:28px;font-size:12px;flex:none}
+.ch-b{background:var(--bg);padding:9px 13px;border-radius:16px 16px 16px 4px;font-size:14px;line-height:1.5;box-shadow:0 1px 2px #0001;word-break:break-word}
+.ch-m.me .ch-b{background:#06C755;color:#fff;border-radius:16px 16px 4px 16px}
+.ch-m small{font-size:10.5px;color:var(--mut);white-space:nowrap;line-height:1.3}.ch-m.me small{text-align:right}
+.ch-k{display:inline-flex;align-items:center;gap:5px;opacity:.85;font-style:italic}
+.ch-in{display:flex;gap:8px}.ch-in .inp{flex:1}
+.ch-n{font-size:12px;line-height:1.6;margin:0}.ch-n a{color:var(--vio-d)}
 .cc-src{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--mut);border-top:1px dashed var(--line);padding-top:10px}
 .cc-src>div{display:flex;align-items:center;gap:7px;min-width:0}
 .cc-src .vi{color:var(--vio);flex:none}
@@ -941,7 +956,50 @@ function custCard(c){
       <span>${I(STEP_I[i][0],'s')}</span><b>${x[0]}</b><small>${x[1]?tShort(x[1]).replace(/^\d+ \S+ /,''):(x[2]||'—')}</small></div>`).join('')}</div>
     <div class="cc-src"><div>${I('pin','s')}<span class="ell">${esc(where)}</span>${provTH(c.g)?`<span class="chip n" style="margin-left:auto;flex:none" title="จังหวัดโดยประมาณ จากอินเทอร์เน็ตที่ใช้ตอนกดลิงก์">${esc(provTH(c.g))}</span>`:''}</div>
       ${ad.map(([ic,t,v])=>`<div title="${esc(t+': '+v)}">${I(ic,'s')}<span class="ell">${esc(v)}</span></div>`).join('')}</div>
+    ${c.msg?`<button class="btn sm cc-chat" onclick="showChat('${esc(c.id)}')">${I('msg','s')}ดูแชท <span class="muted">· ${chatOf(c).length} ข้อความ</span></button>`:''}
   </article>`;
+}
+
+
+/* ---- แชทของลูกค้าแต่ละคน (มอคอัพ) ----
+   ฝั่งลูกค้า: มาจาก webhook (ข้อความที่ลูกค้าส่งเข้ามา)
+   ฝั่งแอดมิน: เก็บได้เฉพาะข้อความที่ตอบผ่าน Line what (ส่งด้วย Messaging API) ข้อความที่ตอบใน LINE OA Manager ระบบอื่นมองไม่เห็น */
+const CHAT_T=[
+  [['u','สนใจทำจมูกค่ะ ราคาเท่าไหร่คะ'],['a','สวัสดีค่ะ ขอบคุณที่ทักมานะคะ 😊 ตอนนี้มีโปรเดือนนี้ค่ะ ขอทราบว่าสนใจแบบไหนคะ'],['u','แบบโอเพ่นค่ะ'],['a','ได้เลยค่ะ เดี๋ยวส่งรายละเอียดโปรและรีวิวให้นะคะ'],['a','[รูปภาพ]'],['u','[สติกเกอร์]'],['u','จองปรึกษาหมอได้วันไหนบ้างคะ']],
+  [['u','มีโปรปีใหม่มั้ยครับ'],['a','มีค่ะ ลด 20% ถึง 31 ม.ค. ค่ะ สนใจบริการไหนคะ'],['u','ขอดูรีวิวหน่อยครับ'],['a','[รูปภาพ]'],['u','โอเคครับ เดี๋ยวขอคิดก่อน']],
+  [['u','สวัสดีค่ะ'],['u','เห็นแอดในเฟซค่ะ อยากสอบถามรายละเอียด'],['a','สวัสดีค่ะ ยินดีให้ข้อมูลค่ะ สนใจเรื่องไหนเป็นพิเศษคะ'],['u','ปรึกษาฟรีมั้ยคะ'],['a','ฟรีค่ะ จองคิวได้เลยนะคะ เสาร์นี้ยังว่างค่ะ'],['u','เอาเสาร์นี้ค่ะ']],
+  [['u','[สติกเกอร์]'],['u','ราคาเริ่มต้นเท่าไหร่คะ'],['a','เริ่มต้นที่ 29,900 บาทค่ะ รวมค่าปรึกษาและติดตามผลแล้วค่ะ']]];
+const CHAT_X={};
+function chatOf(c){
+  if(c.chat) return c.chat; if(CHAT_X[c.id]) return CHAT_X[c.id];
+  let h=0; for(const ch of String(c.id)) h=(h*31+ch.charCodeAt(0))>>>0;
+  const tpl=CHAT_T[h%CHAT_T.length], t0=c.lastMsg||c.t||Date.now(); let t=t0-50e3;
+  return CHAT_X[c.id]=tpl.map(([f,x])=>{ t+=40e3+(h%7)*9e3; const k=x==='[รูปภาพ]'?'image':x==='[สติกเกอร์]'?'sticker':'text'; return {t,f,k,x:k==='text'?x:''}; });
+}
+function chatBody(c){
+  let lastD='';
+  return chatOf(c).map(m=>{ const d=new Date(m.t).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'}), dh=d!==lastD?`<div class="ch-d"><span>${d}</span></div>`:''; lastD=d;
+    const body=m.k==='sticker'?`<span class="ch-k">${I('star','s')} สติกเกอร์</span>`:m.k==='image'?`<span class="ch-k">${I('layers','s')} รูปภาพ</span>`:esc(m.x);
+    return `${dh}<div class="ch-m ${m.f==='a'?'me':''}">${m.f==='a'?'':`<div class="av s">${c.pic?`<img src="${esc(c.pic)}" alt="">`:esc((c.name||'?').slice(0,1))}</div>`}<div class="ch-b">${body}</div><small>${new Date(m.t).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})}${m.f==='a'?'<br>แอดมิน':''}</small></div>`; }).join('');
+}
+function showChat(id){
+  const c=DATA.customers.find(x=>String(x.id)===String(id)); if(!c) return;
+  const l=linkBy(c.code), u=c.u||{}, src=custSource(c);
+  $('modalBox').style.maxWidth='560px';
+  $('modalBox').innerHTML=`<div class="ch">
+    <header class="ch-h"><div class="av">${c.pic?`<img src="${esc(c.pic)}" alt="">`:esc((c.name||'?').slice(0,1))}</div>
+      <div class="grow" style="min-width:0"><b class="ell" style="display:block">${esc(c.name||'ไม่ทราบชื่อ')}</b><span class="muted ell" style="display:block">${l&&isAd(l)&&u.utm_content&&!String(u.utm_content).includes('{{')?'มาจากครีเอทีฟ '+esc(shortN(u.utm_content)):l?esc(l.name):'เพิ่มเพื่อนเอง'}</span></div>${tag(src)}
+      <button class="btn ic sm" onclick="closeModal()" title="ปิด">${I('x','s')}</button></header>
+    <div class="ch-l" id="chL">${chatBody(c)}</div>
+    <div class="ch-in"><input class="inp" id="chIn" placeholder="พิมพ์ตอบลูกค้า..." onkeydown="if(event.key==='Enter')sendChat('${esc(c.id)}')"><button class="btn pri" onclick="sendChat('${esc(c.id)}')">${I('msg','s')}ส่ง</button></div>
+    <p class="muted ch-n">${I('shield','s')} ข้อความแอดมินที่เห็นที่นี่ คือข้อความที่ตอบผ่าน Line what เท่านั้น ถ้าตอบใน LINE OA Manager ข้อความนั้นจะไม่ขึ้นที่นี่ <a href="https://chat.line.biz/" target="_blank" rel="noopener">เปิด LINE OA Manager</a></p>
+  </div>`;
+  $('modal').classList.add('on'); const L=$('chL'); L.scrollTop=L.scrollHeight;
+}
+function sendChat(id){
+  const c=DATA.customers.find(x=>String(x.id)===String(id)), i=$('chIn'), x=(i.value||'').trim(); if(!c||!x) return;
+  if(!DEMO){ toast('ยังไม่เปิดส่งข้อความจริง (มอคอัพ)'); return; }
+  chatOf(c).push({t:Date.now(),f:'a',k:'text',x}); i.value=''; $('chL').innerHTML=chatBody(c); $('chL').scrollTop=1e9; i.focus();
 }
 
 /* ---- create ---- */
