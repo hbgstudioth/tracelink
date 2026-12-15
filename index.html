@@ -264,8 +264,8 @@ details.adv[open] summary .vi{transform:rotate(90deg)}
 .cc-j>div{text-align:center;font-size:11.5px;color:var(--mut);position:relative}
 .cc-j>div:not(:first-child)::before{content:'';position:absolute;top:17px;right:calc(50% + 19px);width:calc(100% - 32px);height:2px;background:var(--line)}
 .cc-j>div.on:not(:first-child)::before{background:var(--c)}
-.cc-j span{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;margin:0 auto 5px;background:var(--sf);color:color-mix(in srgb,var(--mut) 60%,transparent);transition:.25s}
-.cc-j .on span{background:var(--c);color:#fff;box-shadow:0 6px 14px -8px var(--c)}
+.cc-j>div>span{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;margin:0 auto 5px;background:var(--sf);color:color-mix(in srgb,var(--mut) 60%,transparent);transition:.25s}
+.cc-j .on>span{background:var(--c);color:#fff;box-shadow:0 6px 14px -8px var(--c)}
 .cc-j b{display:block;font-weight:500;color:var(--mut)}
 .cc-j .on b{color:var(--ink)}
 .cc-j>div{overflow:visible}.cc-j small{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -671,7 +671,7 @@ function custCard(c){
       <div class="grow"><b class="ell" style="display:block">${esc(c.name||'ไม่ทราบชื่อ')}</b><span class="muted">${when(c.t)}</span></div>${tag(src)}</header>
     <div class="cc-st">${I(STEP_I[Math.max(0,last)][0],'s')} ถึงขั้น: <b>${STAGE_T[Math.max(0,last)]}</b>${done?'':` <span class="muted">· ยังไม่${['เข้า LINE','เพิ่มเพื่อน','ส่งข้อความ'][last]||''}</span>`}</div>
     <div class="cc-j">${st.map((x,i)=>`<div class="${x[1]?'on':''}" style="--c:${STEP_I[i][1]}">
-      <span>${I(STEP_I[i][0],'s')}</span><b>${x[0]} ${tip(STEP_INFO[i],i===3?'r':i===0?'l':'')}</b><small>${x[1]?tShort(x[1]).replace(/^\d+ \S+ /,''):(x[2]||'—')}</small></div>`).join('')}</div>
+      <span>${I(STEP_I[i][0],'s')}</span><b>${x[0]}</b><small>${x[1]?tShort(x[1]).replace(/^\d+ \S+ /,''):(x[2]||'—')}</small></div>`).join('')}</div>
     <div class="cc-src"><div>${I('pin','s')}<span class="ell">${esc(where)}</span></div>
       ${ad.map(([ic,t,v])=>`<div title="${esc(t+': '+v)}">${I(ic,'s')}<span class="ell">${esc(v)}</span></div>`).join('')}</div>
   </article>`;
