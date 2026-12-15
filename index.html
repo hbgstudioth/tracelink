@@ -145,7 +145,10 @@ a{color:inherit;text-decoration:none}
 .seg button:hover{color:var(--ink)}
 .seg button.on{background:var(--vio-s);color:var(--vio-d);font-weight:600}
 .chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;border-radius:999px;padding:2px 10px;background:var(--vio-s);color:var(--vio-d)}
-.chip.g{background:var(--ok-s);color:var(--ok)}.chip.n{background:var(--sf2);color:var(--mut)}
+.chip.g{background:var(--ok-s);color:var(--ok)}
+.chip.sp-cta{background:#e3edff;color:#2563eb}.chip.sp-caption{background:#ffe4ef;color:#d63672}.chip.sp-comment{background:#dcf5f3;color:#0d8f86}
+.chip[class*=sp-]:before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+[data-theme=dark] .chip.sp-cta{background:#1e2f55;color:#8fb4ff}[data-theme=dark] .chip.sp-caption{background:#4a1f33;color:#ff9cc3}[data-theme=dark] .chip.sp-comment{background:#173f3c;color:#6fe0d6}.chip.n{background:var(--sf2);color:var(--mut)}
 
 /* source icon */
 .ico{width:30px;height:30px;border-radius:9px;color:#fff;display:inline-grid;place-items:center;font-size:11px;font-weight:700;flex:none;letter-spacing:-.02em}
@@ -445,7 +448,7 @@ body.sb-min .sb{overflow:visible}
 /* dropdown multi-select */
 .dd{position:relative}
 .dd-b{display:flex;align-items:center;gap:8px;text-align:left;cursor:pointer;min-height:48px}
-.dd-v{display:flex;flex-wrap:wrap;gap:6px;flex:1}.dd-v .chip{display:inline-flex;align-items:center;gap:5px}
+.dd-v{display:flex;flex-wrap:wrap;gap:6px;flex:1}.dd-v .chip{display:inline-flex;align-items:center;gap:5px}.dd-v .chip:before{display:none}
 .dd-b .muted{flex:1}
 .dd-c{transition:transform .25s var(--e);flex:none}.dd.open .dd-c{transform:rotate(180deg)}
 .dd-p{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:20;background:var(--bg);border-radius:18px;box-shadow:var(--sh2),0 0 0 1px var(--line);padding:6px;display:none;max-height:360px;overflow:auto}
@@ -945,7 +948,7 @@ let DD='';
 function msel(id, opts, sel, fn, ph){
   const on=opts.filter(o=>sel.includes(o[0]));
   return `<div class="dd ${DD===id?'open':''}" data-dd="${id}">
-    <button type="button" class="inp dd-b" onclick="ddTog('${id}')">${on.length?`<span class="dd-v">${on.map(o=>`<span class="chip">${I(o[2],'s')}${esc(o[1].replace(/\s*\(.*\)$/,''))}</span>`).join('')}</span>`:`<span class="muted">${ph}</span>`}<svg class="vi s dd-c" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+    <button type="button" class="inp dd-b" onclick="ddTog('${id}')">${on.length?`<span class="dd-v">${on.map(o=>`<span class="chip${SPOT_LAB[o[0]]?' sp-'+o[0]:''}">${I(o[2],'s')}${esc(o[1].replace(/\s*\(.*\)$/,''))}</span>`).join('')}</span>`:`<span class="muted">${ph}</span>`}<svg class="vi s dd-c" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
     <div class="dd-p">${opts.map(o=>`<button type="button" class="${sel.includes(o[0])?'on':''}" onclick="${fn}(COPY.dd_${id}[${opts.indexOf(o)}])"><span class="dd-k">${I('check','s')}</span><span class="dd-i">${I(o[2],'s')}</span><span><b>${esc(o[1])}</b>${o[3]?`<small class="muted">${esc(o[3])}</small>`:''}</span></button>`).join('')}
       <div class="dd-f"><span class="muted">เลือกได้หลายข้อ · ${on.length} ที่</span><button type="button" class="btn sm" onclick="ddTog('')">เสร็จ</button></div></div>
   </div>${(COPY['dd_'+id]=opts.map(o=>o[0]),'')}`;
@@ -1075,6 +1078,7 @@ async function createLinks(){
 /* สรุปสำหรับวางใน Meta Ads Manager */
 const META_FIELD = {utm_source:'ที่มาของแคมเปญ',utm_medium:'สื่อในแคมเปญ',utm_campaign:'ชื่อแคมเปญ',utm_content:'เนื้อหาแคมเปญ'};
 const SPOT_LAB={cta:'ปุ่ม CTA',caption:'Caption',comment:'คอมเมนต์'};
+const spChip=(sp,t)=>`<span class="chip sp-${sp}">${t||SPOT_LAB[sp]||sp}</span>`;
 const spotOf = l => (l.utm||{}).link_spot || l.spot || 'cta';
 // ลิงก์ที่ระบุแอดเอง (Caption / คอมเมนต์): Meta ไม่เติมค่าให้
 const isCaption = l => isAd(l) && ['caption','comment'].includes(spotOf(l));
@@ -1123,8 +1127,8 @@ function adResult(){
     ${[...g].map(([c,sets])=>`<div class="rs-c"><div class="rs-h"><span class="at-t" style="--lc:#e0963a">CAMPAIGN</span><b>${nm(c)}</b></div>
       ${[...sets].map(([st,ls])=>`<div class="rs-s"><div class="rs-h"><span class="at-t" style="--lc:#2f9e6e">AD SET</span><b>${nm(st)}</b></div>
         ${ls.map(l=>{ n++; const u=l.utm||{}, cap=isCaption(l), url=baseLink(l), q=ctaParams(l); return `<div class="rs-r">
-          <div class="rs-m"><span class="at-t" style="--lc:#7c5cf0">ครีเอทีฟ</span><span class="rs-n ell">${nm(u.utm_content)}</span><span class="chip ${cap?'n':''}">${SPOT_LAB[spotOf(l)]}</span></div>
-          <div class="rs-u"><code class="ell">${esc(url)}</code>${copyBtn(url,'คัดลอกลิงก์','sm pri')}${cap?'':`<button class="btn sm ic" title="วิธีใส่ใน Meta ทีละช่อง" onclick="showMeta('${l.code}')">${I('mega','s')}</button>`}</div>
+          <div class="rs-m"><span class="at-t" style="--lc:#7c5cf0">ครีเอทีฟ</span><span class="rs-n ell">${nm(u.utm_content)}</span>${spChip(spotOf(l))}</div>
+          <div class="rs-u"><code class="ell">${esc(url)}</code>${copyBtn(url,'คัดลอกลิงก์','sm pri')}${cap?'':`<button class="btn sm" title="ดูวิธีใส่ลิงก์และพารามิเตอร์ใน Meta ทีละช่อง" onclick="showMeta('${l.code}')">${I('mega','s')}<span class="bt">วิธีใส่ใน Meta</span></button>`}</div>
           ${cap?'':`<div class="rs-p"><div class="code">${hiDyn(q)}</div>${copyBtn(q,'คัดลอกพารามิเตอร์','sm')}</div>`}
         </div>`; }).join('')}</div>`).join('')}</div>`).join('')}
   </div>`;
@@ -1157,7 +1161,7 @@ V.links = () => {
       <thead><tr><th>ชื่อลิงก์ ${tip('ชื่อที่ตั้งไว้ตอนสร้างลิงก์ พร้อมช่องทาง ตำแหน่งที่วาง และรหัสลิงก์ (#...)','l dn')}</th><th>ติดตาม ${tip('ระบบรู้อะไรจากลิงก์นี้บ้าง เช่น แอดที่ Meta เติมชื่อแคมเปญ/ชุด/ครีเอทีฟให้เอง หรือชื่อแคมเปญที่ตั้งเอง','l dn')}</th><th class="r">คลิก ${tip('จำนวนครั้งที่มีคนกดลิงก์ นับทุกครั้งที่กด แม้คนเดิมกดซ้ำ','r dn')}</th><th class="r">คนเข้า LINE ${tip('คนที่กดลิงก์แล้วไปถึง LINE จริง และระบบรู้ว่าเป็นบัญชี LINE คนไหน (ไม่นับคนที่กดแล้วปิดไปก่อน)','r dn')}</th><th class="r">% เข้า LINE ${tip('คนเข้า LINE ÷ คลิก เช่น 41% = ทุก 100 คลิก มี 41 คนไปถึง LINE','r dn')}</th><th></th></tr></thead>
       <tbody>${rows.map(l=>{const v=S.byLink[l.code]||{clicks:0,cust:0}, u=l.utm||{}; return `<tr>
         <td><div class="src">${ico(l.source)}<div style="min-width:0"><div class="ell" style="max-width:min(280px,22vw)">${esc(l.name)}</div><div class="muted">${ACC==='all'?esc((accById(accOfLink(l))||{}).name||'')+' · ':''}${srcOf(l.source).name}${l.place?' · '+esc(l.place):''} · #${l.code}</div></div></div></td>
-        <td style="max-width:240px"><div class="muted ell" title="${esc(utmString(u))}">${isAd(l)?(isCaption(l)?'<span class="chip n">'+SPOT_LAB[spotOf(l)]+' · ระบุแอดแล้ว</span>':'<span class="chip">ปุ่ม CTA · Meta เติมให้</span>'):`<span class="chip n">${esc(u.utm_medium||'')}</span> ${esc(u.utm_campaign||'')}`}</div></td>
+        <td style="max-width:240px"><div class="muted ell" title="${esc(utmString(u))}">${isAd(l)?(isCaption(l)?spChip(spotOf(l),SPOT_LAB[spotOf(l)]+' · ระบุแอดแล้ว'):spChip('cta','ปุ่ม CTA · Meta เติมให้')):`<span class="chip n">${esc(u.utm_medium||'')}</span> ${esc(u.utm_campaign||'')}`}</div></td>
         <td class="r">${fmt(v.clicks)}</td>
         <td class="r big">${fmt(v.cust)}</td>
         <td class="r">${pct(v.cust,v.clicks)}</td>
