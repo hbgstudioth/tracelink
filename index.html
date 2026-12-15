@@ -47,6 +47,14 @@ a{color:inherit;text-decoration:none}
   border:1px solid color-mix(in srgb,var(--bg) 90%,transparent);box-shadow:var(--sh);z-index:40;transition:transform .3s var(--e)}
 .logo{display:flex;align-items:center;gap:11px;padding:2px 10px 14px;font-weight:700;font-size:17px;color:var(--navy)}
 .logo i{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#8b6cff,#5b3fe0);display:grid;place-items:center;box-shadow:0 8px 18px -8px #6c4df6}
+.acc-sw{position:relative;display:flex;align-items:center;gap:8px;margin:0 4px 14px;padding:0 12px;min-height:42px;border-radius:13px;background:var(--vio-s);color:var(--vio-d);cursor:pointer;transition:box-shadow .2s}
+.acc-sw:hover{box-shadow:inset 0 0 0 1.5px var(--vio)}
+.acc-sw select{flex:1;min-width:0;appearance:none;-webkit-appearance:none;border:0;background:transparent;color:inherit;font:500 13.5px 'Prompt',sans-serif;outline:none;cursor:pointer;padding:10px 0;text-overflow:ellipsis}
+.acc-sw .dd{flex:none;pointer-events:none}
+[data-theme=dark] .acc-sw{background:#2a2540;color:#cfc4ff}
+.acc-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.acc-row:first-child{border-top:0}
+.acc-row .av{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#06c755;color:#fff;flex:none}
 .logo small{display:block;font-size:11px;font-weight:400;color:var(--mut);margin-top:-3px}
 .grp{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:color-mix(in srgb,var(--mut) 75%,transparent);padding:16px 14px 6px}
 .sb nav{display:flex;flex-direction:column;gap:2px}
@@ -74,7 +82,7 @@ a{color:inherit;text-decoration:none}
 .ibtn:active{transform:scale(.92)}
 #sbBtn{display:none}
 .scrim{display:none}
-.view{padding:14px max(24px,2vw) 100px;max-width:1320px}
+.view{padding:14px max(24px,2vw) 100px;max-width:none}
 @media(max-width:980px){
   .app{grid-template-columns:1fr}
   .sb{position:fixed;left:0;top:0;margin:10px;height:calc(100vh - 20px);width:260px;transform:translateX(-110%)}
@@ -339,6 +347,7 @@ details.adv[open] summary .vi{transform:rotate(90deg)}
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
   <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/></symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
@@ -360,6 +369,7 @@ details.adv[open] summary .vi{transform:rotate(90deg)}
 <div class="app">
 <aside class="sb" id="sb">
   <a class="logo" href="#home"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M3 5h18v11H10l-5 4v-4H3z"/></svg></i><span>Line what<small id="brand">ลูกค้ามาจากไหน</small></span></a>
+  <label class="acc-sw" title="สลับบัญชี LINE"><svg class="vi s"><use href="#i-msg"/></svg><select id="accSel" onchange="setAcc(this.value)" aria-label="บัญชี LINE"></select><svg class="vi s dd" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></label>
   <nav id="nav">
     <div class="grp">ภาพรวม</div>
     <a href="#home" data-v="home"><svg class="vi"><use href="#i-home"/></svg>ภาพรวม</a>
@@ -449,27 +459,69 @@ const when = t => { const d=new Date(t), diff=Date.now()-t;
   return d.toLocaleDateString('th-TH',{day:'numeric',month:'short'})+' '+tm; };
 
 /* ---------------- data layer ---------------- */
-let DATA = {links:[],clicks:[],customers:[]};
+let RAW = {links:[],clicks:[],customers:[],accounts:[]}, DATA = {links:[],clicks:[],customers:[]};
 const adminKey = () => localStorage.lw_key||'';
+/* ---------- หลายบัญชี LINE ---------- */
+let ACC = localStorage.lw_acc || '';
+const cleanOA = s => '@'+String(s||'').trim().replace(/^@/,'');
+function accounts(){
+  if(RAW.accounts && RAW.accounts.length) return RAW.accounts;
+  return [{id:'main', name:CFG.BRAND||'บัญชีหลัก', oa:CFG.LINE_OA_ID||'', liff:CFG.LIFF_ID||''}];
+}
+const accById = id => accounts().find(a=>a.id===id);
+const curAcc = () => accById(ACC) || accounts()[0];
+const accOfLink = l => (l&&l.acc) || accounts()[0].id;
+const accOfCust = c => c.acc || (c.code && linkByRaw(c.code) ? accOfLink(linkByRaw(c.code)) : accounts()[0].id);
+const linkByRaw = code => RAW.links.find(l=>l.code===code);
+function applyAcc(){
+  if(ACC!=='all' && !accById(ACC)) ACC = accounts()[0].id;
+  const lm = new Map(RAW.links.map(l=>[l.code,l]));
+  // ชื่อที่ตั้งเองในลิงก์ (ไม่ใช่ค่าที่ Meta เติม) ใช้ค่าล่าสุดของลิงก์เสมอ แก้ชื่อแล้วข้อมูลเก่าเปลี่ยนตาม
+  const fixU = (code,u) => { const l=lm.get(code); if(!l||!l.utm) return u; let o=null;
+    for(const k of ['utm_campaign','utm_term','utm_content']){ const v=l.utm[k]; if(v && !String(v).includes('{{') && (u||{})[k]!==v){ o=o||{...(u||{})}; o[k]=v; } } return o||u; };
+  const fx = a => a.map(x=>{ const code=x.c||x.code, u=fixU(code,x.u); return u===x.u?x:{...x,u}; });
+  if(ACC==='all'){ DATA = {links:RAW.links, clicks:fx(RAW.clicks), customers:fx(RAW.customers)}; }
+  else {
+    const links = RAW.links.filter(l=>accOfLink(l)===ACC), codes = new Set(links.map(l=>l.code));
+    DATA = {links, clicks:fx(RAW.clicks.filter(c=>codes.has(c.c))), customers:fx(RAW.customers.filter(c=>accOfCust(c)===ACC))};
+  }
+  drawAccSel();
+}
+function setAcc(id){
+  if(id==='__add'){ drawAccSel(); go('settings'); setTimeout(()=>editAcc(''),50); return; }
+  ACC=id; localStorage.lw_acc=id; FACC=null; applyAcc(); render(); toast(id==='all'?'แสดงทุกบัญชี':'สลับเป็น '+curAcc().name);
+}
+function drawAccSel(){
+  const el=$('accSel'); if(!el) return; const list=accounts();
+  el.innerHTML = list.map(a=>`<option value="${esc(a.id)}" ${a.id===ACC?'selected':''}>${esc(a.name)} · ${esc(a.oa)}</option>`).join('')
+    + (list.length>1?`<option value="all" ${ACC==='all'?'selected':''}>ทุกบัญชีรวมกัน</option>`:'')
+    + `<option value="__add">+ เพิ่มบัญชี LINE</option>`;
+}
 const Store = {
   async load(){
     if(DEMO){
-      DATA = JSON.parse(localStorage.lw_demo6||'null') || seedDemo();
+      try{ localStorage.removeItem('lw_demo6'); }catch(e){}
+      if(!RAW._mem) RAW = JSON.parse(localStorage.lw_demo7||'null') || seedDemo();
+      RAW.accounts = RAW.accounts||[];
       const extra = JSON.parse(localStorage.lw_demo_clicks||'[]');
-      if(extra.length){ DATA.clicks.push(...extra); localStorage.lw_demo_clicks='[]'; this.saveDemo(); }
-      return;
+      if(extra.length){ RAW.clicks.push(...extra); localStorage.lw_demo_clicks='[]'; this.saveDemo(); }
+      applyAcc(); return;
     }
     const r = await fetch(CFG.API_URL+'?action=all&key='+encodeURIComponent(adminKey()));
     const j = await r.json(); if(j.error) throw new Error(j.error);
-    DATA = {links:j.links||[], clicks:(j.clicks||[]).map(c=>Array.isArray(c)?{c:c[0],t:c[1],u:{utm_campaign:c[2]||'',utm_content:c[3]||'',utm_term:c[4]||''}}:c), customers:j.customers||[]};
+    RAW = {links:j.links||[], clicks:(j.clicks||[]).map(c=>Array.isArray(c)?{c:c[0],t:c[1],u:{utm_campaign:c[2]||'',utm_content:c[3]||'',utm_term:c[4]||''}}:c), customers:j.customers||[], accounts:j.accounts||[]};
+    applyAcc();
   },
-  saveDemo(){ localStorage.lw_demo6 = JSON.stringify(DATA); },
+  // โหมดตัวอย่าง: ถ้าเบราว์เซอร์เก็บไม่พอ ก็ทำงานต่อในหน่วยความจำได้ ไม่ให้สร้างลิงก์ล้ม
+  saveDemo(){ try{ localStorage.removeItem('lw_demo6'); localStorage.lw_demo7 = JSON.stringify(RAW); }catch(e){ RAW._mem=true; try{ localStorage.removeItem('lw_demo7'); }catch(_){} } },
   async post(body){
     const r = await fetch(CFG.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,key:adminKey()})});
     const j = await r.json(); if(j.error) throw new Error(j.error); return j;
   },
-  async addLinks(arr){ if(!DEMO) await this.post({action:'saveLinks',links:arr}); DATA.links.unshift(...arr); if(DEMO) this.saveDemo(); },
-  async deleteLink(code){ if(!DEMO) await this.post({action:'deleteLink',code}); DATA.links=DATA.links.filter(l=>l.code!==code); if(DEMO) this.saveDemo(); }
+  async addLinks(arr){ if(!DEMO) await this.post({action:'saveLinks',links:arr}); RAW.links.unshift(...arr); if(DEMO) this.saveDemo(); applyAcc(); },
+  async deleteLink(code){ if(!DEMO) await this.post({action:'deleteLink',code}); RAW.links=RAW.links.filter(l=>l.code!==code); if(DEMO) this.saveDemo(); applyAcc(); },
+  async updateLink(code,patch){ if(!DEMO) await this.post({action:'updateLink',code,...patch}); Object.assign(RAW.links.find(l=>l.code===code),patch); if(DEMO) this.saveDemo(); applyAcc(); },
+  async saveAccounts(list){ if(!DEMO) await this.post({action:'saveAccounts',accounts:list}); RAW.accounts=list; if(DEMO) this.saveDemo(); applyAcc(); }
 };
 
 function seedDemo(){
@@ -513,7 +565,11 @@ function seedDemo(){
     if(rnd()<conv[i]){ const fr=rnd()<.8, tt=t+Math.floor(rnd()*4e4)+5e3, mg=fr&&rnd()<(/EGM\.MSG/.test(u.utm_campaign||'')?.75:.5);
       customers.push({id:'U'+rc()+rc()+rc(),name:pick(names),pic:'',code:l.code,r,u,t:tt,friend:fr,followAt:fr?tt+2e4:0,msg:mg,lastMsg:mg?tt+9e4:0}); } } });
   for(let k=0;k<9;k++){ const t=now-Math.floor(rnd()*30*DAY), mg=rnd()<.6; customers.push({id:'U'+rc()+rc(),name:pick(names),pic:'',code:'',t,friend:true,followAt:t,msg:mg,lastMsg:mg?t+6e4:0}); }
-  const d={links,clicks,customers}; try{localStorage.lw_demo6=JSON.stringify(d);}catch(e){} return d;
+  // บัญชีที่ 2 (ตัวอย่าง): ย้ายลิงก์โพสต์โปรจมูก และหน้าโปร Flash Sale ไปไว้บัญชีนี้
+  const accounts=[{id:'main',name:CFG.BRAND||'ONE Clinic',oa:CFG.LINE_OA_ID||'@127wtfmz',liff:CFG.LIFF_ID||''},{id:'acc2',name:'บัญชีที่ 2 (ตัวอย่าง)',oa:'@example2',liff:''}];
+  links.forEach((l,i)=>{ l.acc=[4,6].includes(i)?'acc2':'main'; });
+  customers.forEach((c,i)=>{ if(!c.code) c.acc=i%3?'main':'acc2'; });
+  const d={links,clicks,customers,accounts}; try{localStorage.removeItem('lw_demo6');localStorage.lw_demo7=JSON.stringify(d);}catch(e){d._mem=true;} return d;
 }
 
 /* ---------------- UTM ---------------- */
@@ -531,14 +587,15 @@ const hitSource = (l,u) => { if(!l) return 'unknown'; if(l.source!=='meta') retu
 const isAd = l => !!l && l.source==='meta';
 
 /* ---------------- helpers ---------------- */
-const linkBy = code => DATA.links.find(l=>l.code===code);
+const linkBy = code => RAW.links.find(l=>l.code===code);
 const custSource = c => hitSource(linkBy(c.code), c.u);
 let RANGE = localStorage.lw_range || '30';
 function since(){ if(RANGE==='all') return 0; if(RANGE==='today'){const d=new Date();d.setHours(0,0,0,0);return +d;} return Date.now()-Number(RANGE)*DAY; }
 const inR = t => t>=since();
 function baseUrl(){ if(CFG.SITE_URL) return CFG.SITE_URL.replace(/\/?$/,'/'); return location.href.split(/[?#]/)[0].replace(/[^/]*$/,''); }
 function baseLink(l){
-  return baseUrl()+'go.html?l='+l.code+'&oa='+encodeURIComponent(CFG.LINE_OA_ID.replace('@',''));
+  const a=accById(accOfLink(l))||accounts()[0];
+  return baseUrl()+'go.html?l='+l.code+'&a='+encodeURIComponent(a.id)+'&oa='+encodeURIComponent(String(a.oa||'').replace('@',''))+(a.liff?'&lf='+encodeURIComponent(a.liff):'');
 }
 const fullLink = l => { const q=utmString(l.utm); return baseLink(l)+(q?'&'+q:''); };
 function qrData(text, cell=6){ try{ const q=qrcode(0,'M'); q.addData(text); q.make(); return q.createDataURL(cell,2);}catch(e){return '';} }
@@ -688,7 +745,9 @@ const AD_SPOTS = [
   {k:'caption', t:'Caption (ข้อความหลักของแอด)',   d:'ลิงก์ใน Caption Meta ไม่เติมค่าให้ ต้องระบุแคมเปญ ชุดโฆษณา ครีเอทีฟ ด้านล่าง'}
 ];
 const freshForm = () => ({kind:'meta', camp:'', places:[], other:'', ad:{spots:['cta'], camp:'', set:'', crs:['']}});
-let F = freshForm(), LAST=[];
+let F = freshForm(), LAST=[], FACC=null;
+const formAcc = () => accById(FACC) || (ACC==='all'? accounts()[0] : curAcc());
+function setFAcc(id){ FACC=id; render(); }
 function setKind(k){ const ad=F.ad; F=freshForm(); F.kind=k; F.ad=ad; render(); }
 function togSpot(k){ const s=F.ad.spots; F.ad.spots = s.includes(k)? s.filter(x=>x!==k) : [...s,k]; render(); }
 function togPlace(t){ F.places = F.places.includes(t)? F.places.filter(x=>x!==t) : [...F.places,t]; render(); }
@@ -700,7 +759,8 @@ V.create = () => {
   ${LAST.length? resultCard() : ''}
   <div class="grid anim" style="gap:14px">
   <section class="card step" style="--ac:#7c6fd0">
-    <div class="st-h"><div class="st-n">1</div><div><h3>ลิงก์นี้จะเอาไปใช้ที่ไหน?</h3><p class="hint">ทุกลิงก์พาลูกค้าไปหน้าเพิ่มเพื่อน LINE ${esc(CFG.LINE_OA_ID)}</p></div></div>
+    <div class="st-h"><div class="st-n">1</div><div><h3>ลิงก์นี้จะเอาไปใช้ที่ไหน?</h3><p class="hint">ทุกลิงก์พาลูกค้าไปหน้าเพิ่มเพื่อน LINE ${esc(formAcc().oa)}</p></div></div>
+    ${accounts().length>1?`<label class="lbl">สร้างให้บัญชี LINE ไหน?</label><div class="opt" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr));margin-bottom:16px">${accounts().map(a=>`<button class="${formAcc().id===a.id?'on':''}" onclick="setFAcc('${esc(a.id)}')"><b>${I('msg','s')} ${esc(a.name)}</b><span class="muted">${esc(a.oa)}</span></button>`).join('')}</div>`:''}
     <div class="opt" style="grid-template-columns:repeat(2,minmax(0,1fr))">${KINDS.map(o=>`
       <button class="${F.kind===o.k?'on':''}" onclick="setKind('${o.k}')"><b>${ico(o.k,'sm')} ${o.t}</b><span class="muted">${o.d}</span></button>`).join('')}</div>
   </section>
@@ -783,6 +843,7 @@ async function createLinks(){
   if(!d.length){ const i=document.querySelector('.step input.inp'); if(i){ i.focus(); i.scrollIntoView({block:'center',behavior:'smooth'}); i.style.boxShadow='inset 0 0 0 1.5px var(--bad),0 0 0 4px var(--bad-s)'; } toast(draftErr()||'ใส่ข้อมูลให้ครบก่อน'); return; }
   const btn=$('mkBtn'); btn.disabled=true; btn.innerHTML='กำลังสร้าง...';
   const arr = d.map(x=>({code:newCode(),dest:'friend',msg:'',created:Date.now(),...x}));
+  const fa=formAcc().id; arr.forEach(l=>l.acc=fa);
   try{ await Store.addLinks(arr); LAST=arr; F=freshForm(); render(); window.scrollTo({top:0,behavior:'smooth'}); toast('สร้างลิงก์เรียบร้อย'); }
   catch(e){ toast('สร้างไม่สำเร็จ: '+e.message); btn.disabled=false; btn.innerHTML=I('wand','s')+'สร้างลิงก์'; }
 }
@@ -843,18 +904,99 @@ V.links = () => {
     <div class="tbl-wrap mt"><table class="tbl">
       <thead><tr><th>ชื่อลิงก์ ${tip('ชื่อที่ตั้งไว้ตอนสร้างลิงก์ พร้อมช่องทาง ตำแหน่งที่วาง และรหัสลิงก์ (#...)','l dn')}</th><th>ติดตาม ${tip('ระบบรู้อะไรจากลิงก์นี้บ้าง เช่น แอดที่ Meta เติมชื่อแคมเปญ/ชุด/ครีเอทีฟให้เอง หรือชื่อแคมเปญที่ตั้งเอง','l dn')}</th><th class="r">คลิก ${tip('จำนวนครั้งที่มีคนกดลิงก์ นับทุกครั้งที่กด แม้คนเดิมกดซ้ำ','r dn')}</th><th class="r">คนเข้า LINE ${tip('คนที่กดลิงก์แล้วไปถึง LINE จริง และระบบรู้ว่าเป็นบัญชี LINE คนไหน (ไม่นับคนที่กดแล้วปิดไปก่อน)','r dn')}</th><th class="r">% เข้า LINE ${tip('คนเข้า LINE ÷ คลิก เช่น 41% = ทุก 100 คลิก มี 41 คนไปถึง LINE','r dn')}</th><th></th></tr></thead>
       <tbody>${rows.map(l=>{const v=S.byLink[l.code]||{clicks:0,cust:0}, u=l.utm||{}; return `<tr>
-        <td><div class="src">${ico(l.source)}<div style="min-width:0"><div class="ell" style="max-width:280px">${esc(l.name)}</div><div class="muted">${srcOf(l.source).name}${l.place?' · '+esc(l.place):''} · #${l.code}</div></div></div></td>
+        <td><div class="src">${ico(l.source)}<div style="min-width:0"><div class="ell" style="max-width:280px">${esc(l.name)}</div><div class="muted">${ACC==='all'?esc((accById(accOfLink(l))||{}).name||'')+' · ':''}${srcOf(l.source).name}${l.place?' · '+esc(l.place):''} · #${l.code}</div></div></div></td>
         <td style="max-width:240px"><div class="muted ell" title="${esc(utmString(u))}">${isAd(l)?(isCaption(l)?'<span class="chip n">Caption · ระบุแอดแล้ว</span>':'<span class="chip">ปุ่ม CTA · Meta เติมให้</span>'):`<span class="chip n">${esc(u.utm_medium||'')}</span> ${esc(u.utm_campaign||'')}`}</div></td>
         <td class="r">${fmt(v.clicks)}</td>
         <td class="r big">${fmt(v.cust)}</td>
         <td class="r">${pct(v.cust,v.clicks)}</td>
-        <td class="r" style="white-space:nowrap">${isAd(l)?`<button class="btn sm pri" onclick="showMeta('${l.code}')">${I('mega','s')}${isCaption(l)?'ลิงก์ Caption':'ใส่ใน Meta'}</button>`:copyBtn(fullLink(l))+` <button class="btn sm" onclick="showQR('${l.code}')">${I('qr','s')}QR</button>`} <button class="btn sm ic dan" onclick="delLink('${l.code}')" title="ลบ">${I('trash','s')}</button></td>
+        <td class="r" style="white-space:nowrap">${isAd(l)?`<button class="btn sm pri" onclick="showMeta('${l.code}')">${I('mega','s')}${isCaption(l)?'ลิงก์ Caption':'ใส่ใน Meta'}</button>`:copyBtn(fullLink(l))+` <button class="btn sm" onclick="showQR('${l.code}')">${I('qr','s')}QR</button>`} <button class="btn sm ic" onclick="editLink('${l.code}')" title="แก้ไข">${I('pen','s')}</button> <button class="btn sm ic dan" onclick="delLink('${l.code}')" title="ลบ">${I('trash','s')}</button></td>
       </tr>`}).join('') || `<tr><td colspan="6" class="empty">${I('link')}<br>ยังไม่มีลิงก์<br><br><button class="btn pri" onclick="go('create')">${I('plus','s')}สร้างลิงก์แรก</button></td></tr>`}</tbody>
     </table></div>
   </section>`;
 };
-async function delLink(code){ const l=linkBy(code); if(!confirm(`ลบลิงก์ "${l.name}" (${srcOf(l.source).name})?\nลิงก์นี้ยังพาไป LINE ได้ แต่จะไม่แสดงในรายการแล้ว`)) return;
-  try{ await Store.deleteLink(code); render(); toast('ลบแล้ว'); }catch(e){ alert('ลบไม่สำเร็จ: '+e.message); } }
+/* แก้ไขลิงก์ที่สร้างแล้ว: รหัสลิงก์เดิม ลิงก์ที่แจกไปแล้วยังใช้ได้ */
+function editLink(code){
+  const l=linkBy(code), u=l.utm||{}, ad=isAd(l), cap=isCaption(l), places=(PLACES[l.source]||[]).map(p=>p[0]);
+  const fld=(id,label,val,ph='',list='')=>`<label class="lbl mt">${label}</label><input class="inp" id="${id}" value="${esc(val)}" placeholder="${esc(ph)}" ${list?`list="${list}"`:''}>`;
+  const dl=(id,arr)=>`<datalist id="${id}">${arr.map(v=>`<option value="${esc(v)}">`).join('')}</datalist>`;
+  const dyn=v=>String(v||'').includes('{{');
+  $('modalBox').style.maxWidth='520px';
+  $('modalBox').innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="color:var(--navy);margin:0">แก้ไขลิงก์</h2><span class="chip n">#${l.code}</span></div>
+    <div style="text-align:left">
+    ${fld('eName','ชื่อลิงก์',l.name)}
+    ${ad ? (cap ? `${fld('eCamp','ชื่อแคมเปญ',u.utm_campaign,'','kC')}${fld('eSet','ชื่อชุดโฆษณา (Ad set)',u.utm_term,'','kS')}${fld('eCr','ชื่อครีเอทีฟ (โฆษณา)',u.utm_content,'','kA')}
+        ${dl('kC',known('utm_campaign'))}${dl('kS',known('utm_term'))}${dl('kA',known('utm_content'))}`
+      : `${dyn(u.utm_campaign)?'':fld('eCamp','ชื่อแคมเปญ (ที่ระบุเอง)',u.utm_campaign)}${dyn(u.utm_term)?'':fld('eSet','ชื่อชุดโฆษณา (ที่ระบุเอง)',u.utm_term)}${dyn(u.utm_content)?'':fld('eCr','ชื่อครีเอทีฟ (ที่ระบุเอง)',u.utm_content)}
+        <p class="hint mt">${I('mega','s')} ลิงก์ปุ่ม CTA: ชื่อแคมเปญ ชุดโฆษณา และครีเอทีฟ Meta เติมให้เองจากชื่อใน Ads Manager ถ้าชื่อผิดให้แก้ที่ Ads Manager</p>`)
+    : `${fld('ePlace','วางไว้ตรงไหน',l.place||'','','kP')}${dl('kP',places)}${fld('eCamp','ชื่อโปร / แคมเปญ',u.utm_campaign==='always_on'?'':u.utm_campaign,'เว้นว่าง = always_on')}`}
+    <p class="hint mt" style="background:var(--ok-s);color:var(--ok);padding:10px 12px;border-radius:12px">${I('check','s')} ลิงก์ที่แจกไปแล้วยังใช้ได้เหมือนเดิม ไม่ต้องเปลี่ยนลิงก์ และตัวเลขย้อนหลังจะเปลี่ยนเป็นชื่อใหม่ให้เลย</p></div>
+    <div class="row mt" style="justify-content:flex-end"><button class="btn" onclick="closeModal()">ยกเลิก</button><button class="btn pri" onclick="saveLink('${l.code}')">${I('check','s')}บันทึก</button></div>`;
+  $('modal').classList.add('on'); setTimeout(()=>$('eName').select(),60);
+}
+async function saveLink(code){
+  const l=linkBy(code), v=id=>$(id)?$(id).value.trim():null, name=v('eName');
+  if(!name){ $('eName').focus(); return toast('ใส่ชื่อลิงก์ก่อน'); }
+  const utm={...(l.utm||{})}, patch={name};
+  const setK=(k,val)=>{ if(val===null) return; if(val) utm[k]=val; else if(!isAd(l)||isCaption(l)) delete utm[k]; };
+  if(isAd(l)){
+    if(isCaption(l) && (!v('eCamp')||!v('eCr'))){ (v('eCamp')?$('eCr'):$('eCamp')).focus(); return toast('ลิงก์ Caption ต้องมีชื่อแคมเปญและครีเอทีฟ'); }
+    const M={utm_campaign:'{{campaign.name}}',utm_term:'{{adset.name}}',utm_content:'{{ad.name}}'};
+    [['eCamp','utm_campaign'],['eSet','utm_term'],['eCr','utm_content']].forEach(([id,k])=>{ const x=v(id); if(x===null) return; utm[k]= x || (isCaption(l)?'':M[k]); if(!utm[k]) delete utm[k]; });
+  } else {
+    const place=v('ePlace'); patch.place=place;
+    utm.utm_campaign=slug(v('eCamp'))||'always_on'; utm.utm_content=slug(place)||'link';
+  }
+  patch.utm=utm;
+  try{ await Store.updateLink(code,patch); closeModal(); render(true); toast('บันทึกแล้ว'); }catch(e){ toast('บันทึกไม่สำเร็จ: '+e.message); }
+}
+/* ลบลิงก์ 2 ขั้น: 1) ดูรายละเอียด 2) ยืนยันลบ */
+function linkNums(code){
+  const ck=RAW.clicks.filter(c=>c.c===code).length, cu=RAW.customers.filter(c=>c.code===code);
+  return {ck, cu:cu.length, fr:cu.filter(c=>c.friend).length, mg:cu.filter(c=>c.msg).length};
+}
+const stepDots = n => `<div class="row" style="gap:6px;justify-content:center;margin-bottom:12px">${[1,2].map(i=>`<span style="width:${i===n?22:8}px;height:8px;border-radius:8px;background:${i===n?'var(--bad)':'var(--line)'};transition:width .3s"></span>`).join('')}<span class="muted" style="font-size:12px;margin-left:4px">ขั้นที่ ${n}/2</span></div>`;
+function delLink(code){
+  const l=linkBy(code), u=l.utm||{}, n=linkNums(code), acc=accById(accOfLink(l));
+  const kv=(k,v)=>v?`<dt>${k}</dt><dd style="word-break:break-word">${esc(v)}</dd>`:'';
+  const dyn=v=>String(v||'').includes('{{')?'Meta เติมให้อัตโนมัติ':v;
+  $('modalBox').style.maxWidth='540px';
+  $('modalBox').innerHTML=`${stepDots(1)}
+    <div style="text-align:left">
+    <div class="src" style="gap:12px">${ico(l.source)}<div style="min-width:0"><h2 style="margin:0;color:var(--navy)">${esc(l.name)}</h2>
+      <div class="muted">${srcOf(l.source).name}${l.place?' · '+esc(l.place):''} · #${l.code}</div></div></div>
+    <div class="grid g4 mt" style="gap:8px">${[['คลิก',n.ck,'click'],['เข้า LINE',n.cu,'msg'],['เพิ่มเพื่อน',n.fr,'users'],['ทักแชต',n.mg,'check']].map(([t,v,i])=>`
+      <div style="background:var(--sf);border-radius:14px;padding:10px 12px"><div class="muted" style="font-size:12px">${I(i,'s')} ${t}</div><b style="font-size:20px">${fmt(v)}</b></div>`).join('')}</div>
+    <dl class="kv mt" style="grid-template-columns:120px minmax(0,1fr);font-size:13px">
+      ${kv('บัญชี LINE', acc?acc.name+' · '+acc.oa:'')}
+      ${kv('สร้างเมื่อ', l.created?new Date(l.created).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'}):'')}
+      ${isAd(l)?kv('วางไว้', isCaption(l)?'Caption ของแอด':'ปุ่ม CTA ของแอด')+kv('แคมเปญ',dyn(u.utm_campaign))+kv('ชุดโฆษณา',dyn(u.utm_term))+kv('ครีเอทีฟ',dyn(u.utm_content)):kv('แคมเปญ',u.utm_campaign)}
+    </dl>
+    <div class="code mt" style="font-size:12px">${hiDyn(fullLink(l))}</div></div>
+    <div class="row mt" style="justify-content:space-between">
+      <button class="btn" onclick="closeModal()">ปิด</button>
+      <div class="row" style="gap:8px"><button class="btn" onclick="editLink('${l.code}')">${I('pen','s')}แก้ไขแทน</button>
+      <button class="btn dan" onclick="delLink2('${l.code}')">${I('trash','s')}ลบลิงก์นี้</button></div></div>`;
+  $('modal').classList.add('on');
+}
+function delLink2(code){
+  const l=linkBy(code), n=linkNums(code);
+  $('modalBox').innerHTML=`${stepDots(2)}
+    <div style="width:56px;height:56px;border-radius:18px;margin:4px auto 10px;display:grid;place-items:center;background:var(--bad-s);color:var(--bad)">${I('trash')}</div>
+    <h2 style="color:var(--navy);margin:0">ยืนยันลบลิงก์นี้?</h2>
+    <p style="margin:6px 0 0"><b>${esc(l.name)}</b> <span class="muted">#${l.code}</span></p>
+    <ul style="text-align:left;margin:14px 0 0;padding-left:20px;line-height:1.8;font-size:13.5px">
+      <li>ลิงก์จะหายจากรายการ และตัวเลข ${fmt(n.ck)} คลิก / ${fmt(n.cu)} คนเข้า LINE ของลิงก์นี้จะไม่แสดงในรายงาน</li>
+      <li>ถ้ายังมีคนกดลิงก์ที่แจกไปแล้ว ลูกค้ายังไปเพิ่มเพื่อน LINE ได้ตามปกติ</li>
+      <li>ถ้าแค่ชื่อผิด แนะนำให้ใช้ <b>แก้ไข</b> แทน ข้อมูลจะไม่หาย</li></ul>
+    <div class="row mt" style="justify-content:space-between">
+      <button class="btn" onclick="delLink('${l.code}')">ย้อนกลับ</button>
+      <button class="btn pri" id="delGo" style="background:var(--bad);box-shadow:none" onclick="delLinkGo('${l.code}')">${I('trash','s')}ยืนยันลบ</button></div>`;
+}
+async function delLinkGo(code){
+  const b=$('delGo'); b.disabled=true; b.textContent='กำลังลบ...';
+  try{ await Store.deleteLink(code); closeModal(); render(true); toast('ลบลิงก์แล้ว'); }
+  catch(e){ b.disabled=false; b.textContent='ยืนยันลบ'; toast('ลบไม่สำเร็จ: '+e.message); }
+}
 
 /* ---- funnel ---- */
 function funnel(clicks, custs){
@@ -934,6 +1076,7 @@ V.customers = () => {
 /* ---- settings ---- */
 V.settings = () => `
   <div class="grid anim" style="gap:16px">
+  ${accCard()}
   <section class="card"><h2><span class="hi">${I('bolt','s')}</span>ระบบทำงานยังไง</h2>
     <div class="how"><div><b>1</b>สร้างลิงก์: แอด Meta ใช้ลิงก์เดียวทุกแอด ส่วนโพสต์ / Bio / เว็บ แยกลิงก์ตามตำแหน่งที่วาง</div>
       <div><b>2</b>ลูกค้ากดลิงก์ → ระบบเก็บคลิก + UTM → เปิด LIFF ใน LINE (ไม่ถึง 1 วินาที) → รู้ชื่อ รูป LINE ID</div>
@@ -942,18 +1085,61 @@ V.settings = () => `
     <dl class="kv mt">
       <dt>สถานะ</dt><dd>${DEMO?'<span class="chip" style="background:var(--warn-s);color:var(--warn)">โหมดตัวอย่าง</span> ยังไม่ได้ใส่ API_URL ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น':'<span class="chip g">เชื่อมต่อแล้ว</span> Google Sheets'}</dd>
       <dt>ชื่อธุรกิจ</dt><dd>${esc(CFG.BRAND)||'–'}</dd>
-      <dt>LIFF ID</dt><dd>${CFG.LIFF_ID?esc(CFG.LIFF_ID):'<span style="color:var(--bad)">ยังไม่ได้ตั้ง (นับได้แค่คลิก)</span>'}</dd>
-      <dt>LIFF Endpoint URL</dt><dd class="code">${esc(baseUrl())}liff.html</dd>
-      <dt>LINE OA</dt><dd>${esc(CFG.LINE_OA_ID)||'<span style="color:var(--bad)">ยังไม่ได้ตั้ง</span>'}</dd>
+      <dt>LIFF Endpoint URL ${tip('ใส่ค่านี้ตอนสร้าง LIFF ของทุกบัญชี (ใช้ค่าเดียวกันได้ทุกบัญชี)','l')}</dt><dd class="code">${esc(baseUrl())}liff.html</dd>
       <dt>ลิงก์จะขึ้นต้นด้วย</dt><dd class="code">${esc(baseUrl())}go.html</dd>
       <dt>API_URL</dt><dd class="code">${esc(CFG.API_URL)||'–'}</dd>
     </dl></section>
   ${DEMO?`<section class="card" style="--ic:#e0963a"><h2><span class="hi">${I('star','s')}</span>ข้อมูลตัวอย่าง</h2><p class="hint" style="margin-top:4px">ตอนนี้แสดงข้อมูลสมมติให้ลองใช้งาน</p>
-    <div class="row mt"><button class="btn" onclick="localStorage.removeItem('lw_demo6');boot()">สร้างข้อมูลตัวอย่างใหม่</button>
-    <button class="btn dan" onclick="if(confirm('ล้างข้อมูลตัวอย่างทั้งหมด?')){localStorage.lw_demo6=JSON.stringify({links:[],clicks:[],customers:[]});boot()}">${I('trash','s')}เริ่มจากว่างเปล่า</button></div></section>`
+    <div class="row mt"><button class="btn" onclick="RAW={links:[],clicks:[],customers:[],accounts:[]};try{localStorage.removeItem('lw_demo7')}catch(e){};boot()">สร้างข้อมูลตัวอย่างใหม่</button>
+    <button class="btn dan" onclick="if(confirm('ล้างข้อมูลตัวอย่างทั้งหมด?')){RAW={links:[],clicks:[],customers:[],accounts:RAW.accounts,_mem:RAW._mem};Store.saveDemo();boot()}">${I('trash','s')}เริ่มจากว่างเปล่า</button></div></section>`
   :`<section class="card" style="--ic:#d9657f"><h2><span class="hi">${I('shield','s')}</span>รหัสผู้ดูแล</h2><p class="hint" style="margin-top:4px">รหัสเดียวกับ ADMIN_KEY ใน Google Apps Script (เก็บไว้ในเบราว์เซอร์นี้)</p>
     <div class="row mt"><input class="inp" id="kIn" type="password" style="max-width:320px" value="${esc(adminKey())}"><button class="btn pri" onclick="localStorage.lw_key=$('kIn').value;boot()">บันทึก</button></div></section>`}
   </div>`;
+
+/* ---------- บัญชี LINE ---------- */
+const hookUrl = a => CFG.API_URL ? CFG.API_URL+(CFG.API_URL.includes('?')?'&':'?')+'acc='+encodeURIComponent(a.id) : '';
+function accCard(){
+  const list=accounts(), nLinks=id=>RAW.links.filter(l=>accOfLink(l)===id).length;
+  return `<section class="card" style="--ic:#06c755"><h2><span class="hi">${I('msg','s')}</span>บัญชี LINE <small>${list.length} บัญชี</small>
+    <button class="btn sm pri" style="margin-left:auto" onclick="editAcc('')">${I('plus','s')}เพิ่มบัญชี</button></h2>
+    <p class="hint" style="margin-top:4px">ใช้ Line what กับ LINE OA ได้หลายบัญชี สลับบัญชีได้ที่แถบเมนูซ้ายบน แต่ละบัญชีมีลิงก์และลูกค้าแยกกัน</p>
+    <div class="mt">${list.map(a=>`<div class="acc-row">
+      <span class="av">${I('msg','s')}</span>
+      <div style="flex:1;min-width:0"><b>${esc(a.name)}</b> ${a.id===curAcc().id&&ACC!=='all'?'<span class="chip">กำลังใช้</span>':''}
+        <div class="muted">${esc(a.oa)||'<span style="color:var(--bad)">ยังไม่ใส่ LINE OA ID</span>'} · ${a.liff?'LIFF '+esc(a.liff):'<span style="color:var(--warn)">ยังไม่ใส่ LIFF ID (นับได้แค่คลิก)</span>'} · ${nLinks(a.id)} ลิงก์</div>
+        ${hookUrl(a)?`<div class="row" style="gap:6px;margin-top:6px;flex-wrap:nowrap"><span class="muted" style="white-space:nowrap">Webhook URL ${tip('นำไปใส่ที่ LINE Developers > Messaging API ของ OA บัญชีนี้ ระบบจะรู้ว่าใครเพิ่มเพื่อน/ทักแชตเข้ามาในบัญชีไหน','l')}</span><div class="code ell" style="flex:1;padding:6px 10px">${esc(hookUrl(a))}</div>${copyBtn(hookUrl(a))}</div>`:''}</div>
+      <button class="btn sm" onclick="editAcc('${esc(a.id)}')">แก้ไข</button>
+      ${list.length>1?`<button class="btn sm ic dan" title="ลบบัญชี" onclick="delAcc('${esc(a.id)}')">${I('trash','s')}</button>`:''}
+    </div>`).join('')}</div></section>`;
+}
+function editAcc(id){
+  const a=accById(id)||{id:'',name:'',oa:'',liff:''};
+  $('modalBox').style.maxWidth='460px';
+  $('modalBox').innerHTML=`<h2 style="color:var(--navy);text-align:left">${id?'แก้ไขบัญชี LINE':'เพิ่มบัญชี LINE'}</h2>
+    <div style="text-align:left">
+    <label class="lbl mt">ชื่อที่จะแสดง</label><input class="inp" id="aName" value="${esc(a.name)}" placeholder="เช่น ONE Clinic สาขาสยาม">
+    <label class="lbl mt">LINE OA ID (มี @ นำหน้า)</label><input class="inp" id="aOA" value="${esc(a.oa)}" placeholder="@127wtfmz">
+    <label class="lbl mt">LIFF ID ${tip('สร้างใน LINE Developers > LINE Login channel > LIFF ต้องอยู่ใต้ Provider เดียวกับ OA บัญชีนี้ ถ้ายังไม่มี เว้นว่างได้ แต่จะนับได้แค่คลิก','l')}</label><input class="inp" id="aLiff" value="${esc(a.liff)}" placeholder="1234567890-AbCdEfGh">
+    <p class="hint mt">ใส่ LIFF Endpoint URL เป็น <span class="code" style="display:inline;padding:2px 6px">${esc(baseUrl())}liff.html</span></p></div>
+    <div class="row mt" style="justify-content:flex-end"><button class="btn" onclick="closeModal()">ยกเลิก</button><button class="btn pri" onclick="saveAcc('${esc(a.id)}')">${I('check','s')}บันทึก</button></div>`;
+  $('modal').classList.add('on'); setTimeout(()=>$('aName').focus(),60);
+}
+async function saveAcc(id){
+  const name=$('aName').value.trim(), oa=$('aOA').value.trim(), liff=$('aLiff').value.trim().replace(/^https?:\/\/liff\.line\.me\//,'');
+  if(!name){ $('aName').focus(); return toast('ใส่ชื่อบัญชีก่อน'); }
+  if(!/^@?[a-z0-9._-]{3,30}$/i.test(oa)){ $('aOA').focus(); return toast('LINE OA ID ไม่ถูกต้อง เช่น @127wtfmz'); }
+  if(liff && !/^\d{6,}-[A-Za-z0-9]{4,}$/.test(liff)){ $('aLiff').focus(); return toast('LIFF ID ไม่ถูกต้อง เช่น 1234567890-AbCdEfGh'); }
+  const list=accounts().map(x=>({...x})), row={name, oa:cleanOA(oa), liff};
+  if(id){ Object.assign(list.find(x=>x.id===id), row); }
+  else { let nid; do{ nid='a'+Math.random().toString(36).slice(2,7); }while(list.some(x=>x.id===nid)); list.push({id:nid, ...row}); id=nid; }
+  try{ await Store.saveAccounts(list); closeModal(); if(ACC!=='all'){ ACC=id; localStorage.lw_acc=id; applyAcc(); } render(); toast('บันทึกบัญชีแล้ว'); }
+  catch(e){ toast('บันทึกไม่สำเร็จ: '+e.message); }
+}
+async function delAcc(id){
+  const a=accById(id), n=RAW.links.filter(l=>accOfLink(l)===id).length;
+  if(!confirm(`ลบบัญชี "${a.name}" ออกจาก Line what?`+(n?`\nลิงก์ ${n} ลิงก์ของบัญชีนี้จะไม่แสดงในบัญชีไหน (ยังดูได้ในโหมดทุกบัญชี) และลิงก์ที่แจกไปแล้วยังพาไปเพิ่มเพื่อนได้ตามปกติ`:''))) return;
+  try{ await Store.saveAccounts(accounts().filter(x=>x.id!==id)); render(); toast('ลบบัญชีแล้ว'); }catch(e){ toast('ลบไม่สำเร็จ: '+e.message); }
+}
 
 /* ---------------- router ---------------- */
 function go(v){ if(VIEW===v){render();return;} VIEW=v; location.hash=v; render(); window.scrollTo(0,0); document.body.classList.remove('sb-open'); }

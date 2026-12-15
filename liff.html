@@ -31,7 +31,11 @@ a.btn{display:block;background:#06C755;color:#fff;text-decoration:none;padding:1
 <script>
 (async function(){
   var CFG = window.LINEWHAT_CONFIG || {};
-  var oa = '@' + String(CFG.LINE_OA_ID||'').replace(/^@/,'');
+  var q0 = params();
+  // หลายบัญชี LINE: ลิงก์ส่ง OA (oa), LIFF ID (lf) และบัญชี (a) มาด้วย
+  var oa = '@' + String(q0.get('oa') || CFG.LINE_OA_ID || '').replace(/^@/,'');
+  var liffId = String(q0.get('lf') || CFG.LIFF_ID || '').replace(/[^a-z0-9-]/gi,'');
+  var acc = String(q0.get('a')||'').replace(/[^a-z0-9_-]/gi,'').slice(0,20);
   var addUrl = 'https://line.me/R/ti/p/' + encodeURIComponent(oa);
   var chatUrl = 'https://line.me/R/oaMessage/' + encodeURIComponent(oa) + '/';
   document.getElementById('btn').href = addUrl;
@@ -48,19 +52,19 @@ a.btn{display:block;background:#06C755;color:#fff;text-decoration:none;padding:1
   }
 
   try {
-    await liff.init({ liffId: CFG.LIFF_ID });
+    await liff.init({ liffId: liffId });
     if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
 
     var q = params();
     var code = (q.get('l')||'').replace(/[^a-z0-9]/gi,'').slice(0,12);
     var r = (q.get('r')||'').replace(/[^a-z0-9]/gi,'').slice(0,6);
-    var u = {}; q.forEach(function(v,k){ if(['l','r','oa','d','m','liff.state'].indexOf(k)<0 && Object.keys(u).length<20) u[k.slice(0,40)] = String(v).slice(0,200); });
+    var u = {}; q.forEach(function(v,k){ if(['l','r','oa','d','m','a','lf','liff.state'].indexOf(k)<0 && Object.keys(u).length<20) u[k.slice(0,40)] = String(v).slice(0,200); });
 
     var prof = await liff.getProfile();
     var friend = null;
     try { friend = (await liff.getFriendship()).friendFlag; } catch(e) {}
 
-    await post({ action:'liff', code:code, r:r, u:u, userId:prof.userId, name:prof.displayName, pic:prof.pictureUrl||'', friend:friend });
+    await post({ action:'liff', acc:acc, code:code, r:r, u:u, userId:prof.userId, name:prof.displayName, pic:prof.pictureUrl||'', friend:friend });
 
     if (friend) {
       document.getElementById('h').textContent = 'คุณเป็นเพื่อนกับเราแล้ว';

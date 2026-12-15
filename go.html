@@ -33,28 +33,32 @@ a.btn{display:block;background:linear-gradient(135deg,#7b5cff,#5a3fe0);color:#ff
   var q = new URLSearchParams(location.search);
   var code = (q.get('l')||'').replace(/[^a-z0-9]/gi,'').slice(0,12);
   var oa = '@' + (q.get('oa') || (CFG.LINE_OA_ID||'')).replace(/^@/,'');
+  // หลายบัญชี LINE: ลิงก์บอกเองว่าเป็นบัญชีไหน (a) และใช้ LIFF ตัวไหน (lf)
+  var acc = (q.get('a')||'').replace(/[^a-z0-9_-]/gi,'').slice(0,20);
+  var liffId = (q.get('lf') || CFG.LIFF_ID || '').replace(/[^a-z0-9-]/gi,'');
     // รหัสคลิก 4 ตัว ใช้ผูกลูกค้ากับแคมเปญ/แอดที่กดมา
   var r = Math.random().toString(36).slice(2,6);
   while (r.length < 4) r += '0';
 
   // เก็บ UTM และพารามิเตอร์อื่นๆ ทั้งหมด (เช่น ad_id, fbclid, gclid, ttclid)
   var u = {};
-  q.forEach(function(v,k){ if(['l','oa','d','m'].indexOf(k)<0 && Object.keys(u).length<20) u[k.slice(0,40)] = String(v).slice(0,200); });
+  q.forEach(function(v,k){ if(['l','oa','d','m','a','lf'].indexOf(k)<0 && Object.keys(u).length<20) u[k.slice(0,40)] = String(v).slice(0,200); });
 
   // ทุกลิงก์พาไปเพิ่มเพื่อน LINE
   // มี LIFF → ผ่านหน้า LIFF ก่อนเพื่อรู้ว่าเป็นลูกค้าคนไหน แล้วค่อยพาไปเพิ่มเพื่อน
   var url;
-  if (CFG.LIFF_ID && code) {
-    var lq = new URLSearchParams({l:code, r:r});
+  if (liffId && code) {
+    var lq = new URLSearchParams({l:code, r:r, oa:oa.replace('@',''), lf:liffId});
+    if (acc) lq.set('a', acc);
     Object.keys(u).forEach(function(k){ if(/^(utm_|ad_id|adset_id|campaign_id|placement)/.test(k)) lq.set(k,u[k]); });
-    url = 'https://liff.line.me/' + CFG.LIFF_ID + '?' + lq.toString();
+    url = 'https://liff.line.me/' + liffId + '?' + lq.toString();
   } else {
     url = 'https://line.me/R/ti/p/' + encodeURIComponent(oa);
   }
   document.getElementById('btn').href = url;
 
   if (code) {
-    var payload = JSON.stringify({action:'click', code:code, r:r, u:u, ref:(document.referrer||'').slice(0,300), ua:navigator.userAgent.slice(0,200)});
+    var payload = JSON.stringify({action:'click', code:code, r:r, acc:acc, u:u, ref:(document.referrer||'').slice(0,300), ua:navigator.userAgent.slice(0,200)});
     if (CFG.API_URL) {
       try {
         if (!(navigator.sendBeacon && navigator.sendBeacon(CFG.API_URL, new Blob([payload],{type:'text/plain'}))))

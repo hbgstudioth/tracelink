@@ -5,6 +5,10 @@
  * ตั้งค่าใน "การตั้งค่าโปรเจกต์ > คุณสมบัติของสคริปต์" (Script properties):
  *   ADMIN_KEY            = รหัสผู้ดูแล (ตั้งเองให้เดายาก)
  *   LINE_CHANNEL_TOKEN   = Channel access token ของ LINE OA (Messaging API) ใช้ดึงชื่อ/รูปลูกค้าตอนเพิ่มเพื่อน
+ *   TOKEN_<รหัสบัญชี>      = (ถ้าใช้หลายบัญชี LINE) token ของแต่ละ OA เช่น TOKEN_a1b2c ถ้าไม่ใส่จะใช้ LINE_CHANNEL_TOKEN
+ *
+ * หลายบัญชี LINE: เพิ่มบัญชีได้ที่หน้า "ตั้งค่า" ของ Line what แล้วนำ Webhook URL ของแต่ละบัญชี
+ * (ลงท้ายด้วย ?acc=รหัสบัญชี) ไปใส่ใน LINE Developers > Messaging API ของ OA บัญชีนั้น
  *
  * ข้อมูลไหลแบบนี้
  *   go.html   → action 'click' : เก็บคลิก + UTM + รหัสคลิก r
@@ -14,9 +18,10 @@
 
 const PROPS = PropertiesService.getScriptProperties();
 const SHEETS = {
-  links:     ['code', 'name', 'source', 'dest', 'msg', 'created', 'deleted', 'utm', 'place'],
-  clicks:    ['code', 't', 'r', 'utm_campaign', 'utm_content', 'utm', 'ref', 'ua'],
-  customers: ['id', 'name', 'pic', 'code', 't', 'lastMsg', 'r', 'friend', 'followAt', 'utm']
+  links:     ['code', 'name', 'source', 'dest', 'msg', 'created', 'deleted', 'utm', 'place', 'acc'],
+  clicks:    ['code', 't', 'r', 'utm_campaign', 'utm_content', 'utm', 'ref', 'ua', 'acc'],
+  customers: ['id', 'name', 'pic', 'code', 't', 'lastMsg', 'r', 'friend', 'followAt', 'utm', 'acc'],
+  accounts:  ['id', 'name', 'oa', 'liff']
 };
 const COL = {}; Object.keys(SHEETS).forEach(s => { COL[s] = {}; SHEETS[s].forEach((h, i) => COL[s][h] = i + 1); });
 
@@ -37,6 +42,14 @@ function rows_(name) {
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function parse_(s) { try { return s ? JSON.parse(s) : {}; } catch (e) { return {}; } }
 function isAdmin_(key) { const k = PROPS.getProperty('ADMIN_KEY'); return k && key === k; }
+function acc_(s) { return String(s || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 20) || 'main'; } // ไม่ระบุ = บัญชีหลัก
+// ลูกค้า 1 คนอาจอยู่หลายบัญชี LINE จึงหาแถวจาก userId + บัญชี
+function findCust_(sh, uid, acc) {
+  if (sh.getLastRow() < 2) return -1;
+  const v = sh.getRange(2, 1, sh.getLastRow() - 1, COL.customers.acc).getValues();
+  for (let i = 0; i < v.length; i++) if (String(v[i][0]) === uid && String(v[i][COL.customers.acc - 1] || '') === acc) return i + 2;
+  return -1;
+}
 function clean_(s, n) { return String(s || '').replace(/[^a-z0-9]/gi, '').slice(0, n); }
 function findRow_(sh, id) {
   if (sh.getLastRow() < 2) return -1;
@@ -52,8 +65,9 @@ function doGet(e) {
 
   const links = rows_('links').filter(l => !l.deleted).map(l => ({
     code: String(l.code), name: l.name, source: l.source, dest: l.dest, msg: l.msg,
-    created: Number(l.created), utm: parse_(l.utm), place: l.place || ''
+    created: Number(l.created), utm: parse_(l.utm), place: l.place || '', acc: String(l.acc || '')
   }));
+  const accounts = rows_('accounts').filter(a => a.id).map(a => ({ id: String(a.id), name: String(a.name), oa: String(a.oa), liff: String(a.liff || '') }));
   const clickRows = rows_('clicks');
   const byR = {};
   clickRows.forEach(c => { if (c.r) byR[String(c.code) + '-' + c.r] = c; });
@@ -64,11 +78,11 @@ function doGet(e) {
       id: c.id, name: c.name, pic: c.pic, code: String(c.code || ''), t: Number(c.t),
       friend: String(c.friend) === '1' || c.friend === true, followAt: Number(c.followAt) || 0,
       msg: !!Number(c.lastMsg), lastMsg: Number(c.lastMsg) || 0,
-      clickAt: k ? Number(k.t) : 0,
+      clickAt: k ? Number(k.t) : 0, acc: String(c.acc || ''),
       u: k ? parse_(k.utm) : parse_(c.utm)
     };
   });
-  return json_({ links, clicks, customers });
+  return json_({ links, clicks, customers, accounts });
 }
 
 /* ---------- POST ---------- */
@@ -76,7 +90,7 @@ function doPost(e) {
   let body = {};
   try { body = JSON.parse(e.postData.contents || '{}'); } catch (err) { return json_({ error: 'bad json' }); }
 
-  if (Array.isArray(body.events)) { body.events.forEach(handleLineEvent_); return json_({ ok: true }); }
+  if (Array.isArray(body.events)) { const acc = acc_((e.parameter || {}).acc); body.events.forEach(ev => handleLineEvent_(ev, acc)); return json_({ ok: true }); }
 
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
@@ -86,7 +100,7 @@ function doPost(e) {
         const code = clean_(body.code, 12), r = clean_(body.r, 6);
         const u = body.u && typeof body.u === 'object' ? body.u : {};
         if (code) sheet_('clicks').appendRow([code, Date.now(), r, String(u.utm_campaign || '').slice(0, 200), String(u.utm_content || '').slice(0, 200),
-          JSON.stringify(u).slice(0, 2000), String(body.ref || '').slice(0, 300), String(body.ua || '').slice(0, 200)]);
+          JSON.stringify(u).slice(0, 2000), String(body.ref || '').slice(0, 300), String(body.ua || '').slice(0, 200), acc_(body.acc)]);
         return json_({ ok: true });
       }
       case 'liff': {
@@ -94,9 +108,9 @@ function doPost(e) {
         if (!/^U[0-9a-f]{32}$/.test(uid)) return json_({ error: 'bad user' });
         const code = clean_(body.code, 12), r = clean_(body.r, 6), now = Date.now();
         const u = body.u && typeof body.u === 'object' ? JSON.stringify(body.u).slice(0, 2000) : '';
-        const sh = sheet_('customers'), C = COL.customers, row = findRow_(sh, uid);
+        const acc = acc_(body.acc), sh = sheet_('customers'), C = COL.customers, row = findCust_(sh, uid, acc);
         if (row < 0) {
-          sh.appendRow([uid, String(body.name || '').slice(0, 100), String(body.pic || '').slice(0, 300), code, now, '', r, body.friend ? 1 : 0, '', u]);
+          sh.appendRow([uid, String(body.name || '').slice(0, 100), String(body.pic || '').slice(0, 300), code, now, '', r, body.friend ? 1 : 0, '', u, acc]);
         } else {
           sh.getRange(row, C.name).setValue(String(body.name || '').slice(0, 100));
           sh.getRange(row, C.pic).setValue(String(body.pic || '').slice(0, 300));
@@ -111,7 +125,24 @@ function doPost(e) {
       case 'saveLinks': {
         if (!isAdmin_(body.key)) return json_({ error: 'รหัสผู้ดูแลไม่ถูกต้อง' });
         const sh = sheet_('links');
-        (body.links || []).forEach(l => sh.appendRow([l.code, l.name, l.source, l.dest || 'friend', l.msg || '', l.created || Date.now(), '', JSON.stringify(l.utm || {}), l.place || '']));
+        (body.links || []).forEach(l => sh.appendRow([l.code, l.name, l.source, l.dest || 'friend', l.msg || '', l.created || Date.now(), '', JSON.stringify(l.utm || {}), l.place || '', acc_(l.acc)]));
+        return json_({ ok: true });
+      }
+      case 'saveAccounts': {
+        if (!isAdmin_(body.key)) return json_({ error: 'รหัสผู้ดูแลไม่ถูกต้อง' });
+        const sh = sheet_('accounts');
+        if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, SHEETS.accounts.length).clearContent();
+        const rows = (body.accounts || []).slice(0, 50).map(a => [acc_(a.id), String(a.name || '').slice(0, 80), String(a.oa || '').slice(0, 40), String(a.liff || '').replace(/[^a-z0-9-]/gi, '').slice(0, 60)]).filter(a => a[0]);
+        if (rows.length) sh.getRange(2, 1, rows.length, SHEETS.accounts.length).setValues(rows);
+        return json_({ ok: true });
+      }
+      case 'updateLink': {
+        if (!isAdmin_(body.key)) return json_({ error: 'รหัสผู้ดูแลไม่ถูกต้อง' });
+        const sh = sheet_('links'), C = COL.links, row = findRow_(sh, String(body.code));
+        if (row < 0) return json_({ error: 'ไม่พบลิงก์' });
+        if (body.name != null) sh.getRange(row, C.name).setValue(String(body.name).slice(0, 200));
+        if (body.place != null) sh.getRange(row, C.place).setValue(String(body.place).slice(0, 100));
+        if (body.utm && typeof body.utm === 'object') sh.getRange(row, C.utm).setValue(JSON.stringify(body.utm).slice(0, 2000));
         return json_({ ok: true });
       }
       case 'deleteLink': {
@@ -128,7 +159,7 @@ function doPost(e) {
 }
 
 /* ---------- event จาก LINE ---------- */
-function handleLineEvent_(ev) {
+function handleLineEvent_(ev, acc) {
   const uid = ev.source && ev.source.userId;
   if (!uid || ['follow', 'unfollow', 'message'].indexOf(ev.type) < 0) return;
 
@@ -142,12 +173,12 @@ function handleLineEvent_(ev) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
-    const sh = sheet_('customers'), C = COL.customers, row = findRow_(sh, uid), now = Date.now();
+    const sh = sheet_('customers'), C = COL.customers, row = findCust_(sh, uid, acc), now = Date.now();
     if (row < 0) {
       if (ev.type === 'unfollow') return;
-      const p = profile_(uid);
+      const p = profile_(uid, acc);
       sh.appendRow([uid, p.displayName || '', p.pictureUrl || '', code, now, ev.type === 'message' ? now : '', r,
-        ev.type === 'follow' ? 1 : '', ev.type === 'follow' ? now : '', '']);
+        ev.type === 'follow' ? 1 : '', ev.type === 'follow' ? now : '', '', acc]);
       return;
     }
     if (ev.type === 'follow') { sh.getRange(row, C.friend).setValue(1); sh.getRange(row, C.followAt).setValue(now); }
@@ -159,8 +190,8 @@ function handleLineEvent_(ev) {
   }
 }
 
-function profile_(uid) {
-  const token = PROPS.getProperty('LINE_CHANNEL_TOKEN');
+function profile_(uid, acc) {
+  const token = (acc && PROPS.getProperty('TOKEN_' + acc)) || PROPS.getProperty('LINE_CHANNEL_TOKEN');
   if (!token) return {};
   try {
     const r = UrlFetchApp.fetch('https://api.line.me/v2/bot/profile/' + uid, { headers: { Authorization: 'Bearer ' + token }, muteHttpExceptions: true });
