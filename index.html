@@ -471,6 +471,22 @@ body.sb-min .sb{overflow:visible}
 
 .card.step:has(.dd.open){z-index:30}
 .card.step{position:relative}
+
+/* แยกสี 3 ระดับ: แคมเปญ = ส้ม · ชุดโฆษณา = เขียว · ครีเอทีฟ = ม่วง */
+.at-c{--lc:#e0963a;background:color-mix(in srgb,var(--lc) 7%,var(--bg));box-shadow:inset 4px 0 0 var(--lc)}
+.at-s{--lc:#2f9e6e;background:color-mix(in srgb,var(--lc) 6%,var(--bg));box-shadow:inset 4px 0 0 var(--lc),var(--sh)}
+.at-crs{--lc:#7c5cf0}
+.at-sets{border-left-color:color-mix(in srgb,#2f9e6e 45%,transparent)}
+.at-crs{border-left-color:color-mix(in srgb,#7c5cf0 45%,transparent)}
+.at-c>.inp,.at-s>.inp,.at-r .inp{background:var(--bg);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--lc) 30%,transparent)}
+.at-r{--lc:#7c5cf0}
+.at-r .inp{background:color-mix(in srgb,var(--lc) 6%,var(--bg))}
+.at-c>.inp:focus,.at-s>.inp:focus,.at-r .inp:focus{box-shadow:inset 0 0 0 1.5px var(--lc),0 0 0 4px color-mix(in srgb,var(--lc) 15%,transparent)}
+.at-t{font-size:10.5px;font-weight:700;letter-spacing:.06em;padding:3px 8px;border-radius:999px;background:var(--lc);color:#fff;flex:none;white-space:nowrap}
+.at-r .at-t{min-width:76px;text-align:center;letter-spacing:0;font-weight:600;font-size:11.5px}
+.at-c>.at-h b{color:#b86e14}.at-s>.at-h b{color:#1f7a52}
+[data-theme=dark] .at-c>.at-h b{color:#f0b66a}[data-theme=dark] .at-s>.at-h b{color:#6fd3a5}
+.at-c>.at-h .at-i,.at-s>.at-h .at-i{display:none}
 </style>
 </head>
 <body>
@@ -943,17 +959,17 @@ V.create = () => {
     <div class="st-h"><div class="st-n">3</div><div><h3>แอดตัวไหน?</h3><p class="hint">${cap?'ลิงก์ใน Caption ต้องระบุ แคมเปญ และครีเอทีฟ (ชุดโฆษณาไม่บังคับ) ครีเอทีฟละ 1 ลิงก์':'ถ้าใช้แค่ปุ่ม CTA เว้นว่างได้เลย Meta เติมให้เอง หรือจะระบุเองเพื่อให้ลิงก์นี้ใช้กับแอดตัวเดียวก็ได้'}</p></div></div>
     <div class="at">${A.camps.map((c,ci)=>`
       <div class="at-c">
-        <div class="at-h"><span class="at-i" style="--c:#e0963a">${I('mega','s')}</span><b>แคมเปญ ${A.camps.length>1?ci+1:''}</b> ${need}
+        <div class="at-h"><span class="at-i" style="--c:#e0963a">${I('mega','s')}</span><span class="at-t">CAMPAIGN</span><b>แคมเปญ ${A.camps.length>1?ci+1:''}</b> ${need}
           ${A.camps.length>1?`<button class="btn sm ic dan" style="margin-left:auto" title="ลบแคมเปญนี้" onclick="adDel(${ci})">${I('x','s')}</button>`:''}</div>
         <input class="inp" list="dlC" placeholder="เช่น [NN][จมูก🔵] - TOF - EGM.MSG(B) - ABO - 131126 - ADV+" value="${esc(c.n)}" oninput="F.ad.camps[${ci}].n=this.value;updPreview()">
         <div class="at-sets">${c.sets.map((st,si)=>`
           <div class="at-s">
-            <div class="at-h"><span class="at-i" style="--c:#3f9a72">${I('users','s')}</span><b>ชุดโฆษณา ${c.sets.length>1?si+1:''}</b> ${cap?'<span class="muted" style="font-weight:400">(ไม่บังคับ)</span>':need}
+            <div class="at-h"><span class="at-i" style="--c:#3f9a72">${I('users','s')}</span><span class="at-t">AD SET</span><b>ชุดโฆษณา ${c.sets.length>1?si+1:''}</b> ${cap?'<span class="muted" style="font-weight:400">(ไม่บังคับ)</span>':need}
               ${c.sets.length>1?`<button class="btn sm ic dan" style="margin-left:auto" title="ลบชุดโฆษณานี้" onclick="adDel(${ci},${si})">${I('x','s')}</button>`:''}</div>
             <input class="inp" list="dlS" placeholder="เช่น [NN][จมูก🔵] - BROAD - B25 - 44 - 131126" value="${esc(st.n)}" oninput="F.ad.camps[${ci}].sets[${si}].n=this.value;updPreview()">
             <div class="at-crs">${st.crs.map((cr,ki)=>`
-              <div class="at-r"><span class="at-i sm" style="--c:#7c6fd0">${I('star','s')}</span>
-                <input class="inp" list="dlA" placeholder="ครีเอทีฟ เช่น [NN][จมูก🔵] VDO(กัน) - PRO - id.122198609114828544 - 041226" value="${esc(cr)}" oninput="F.ad.camps[${ci}].sets[${si}].crs[${ki}]=this.value;updPreview()">
+              <div class="at-r"><span class="at-t">ครีเอทีฟ ${ki+1}</span>
+                <input class="inp" list="dlA" placeholder="เช่น [NN][จมูก🔵] VDO(กัน) - PRO - id.122198609114828544 - 041226" value="${esc(cr)}" oninput="F.ad.camps[${ci}].sets[${si}].crs[${ki}]=this.value;updPreview()">
                 ${st.crs.length>1?`<button class="btn sm ic dan" title="ลบครีเอทีฟ" onclick="adDel(${ci},${si},${ki})">${I('x','s')}</button>`:''}</div>`).join('')}
               <button class="btn sm at-add" onclick="adAdd(${ci},${si})">${I('plus','s')}เพิ่มครีเอทีฟ</button></div>
           </div>`).join('')}
