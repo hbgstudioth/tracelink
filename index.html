@@ -329,6 +329,70 @@ details.adv[open] summary .vi{transform:rotate(90deg)}
 .kv dt{color:var(--mut)}
 @media(max-width:600px){.kv{grid-template-columns:1fr}}
 .skel{height:14px;border-radius:7px;background:linear-gradient(90deg,var(--sf) 0%,var(--sf2) 50%,var(--sf) 100%);background-size:200% 100%;animation:shine 1.3s infinite}
+
+/* ===== AdPilot shell (R2) ===== */
+html:not([data-theme=dark]) body{background:radial-gradient(520px 420px at 4% 8%,rgba(140,120,255,.5),transparent 70%),radial-gradient(620px 480px at 98% 6%,rgba(120,180,255,.5),transparent 70%),radial-gradient(700px 520px at 88% 98%,rgba(255,160,200,.4),transparent 70%),radial-gradient(600px 520px at 12% 96%,rgba(120,220,200,.36),transparent 70%),radial-gradient(420px 360px at 50% 50%,rgba(190,170,255,.3),transparent 70%),linear-gradient(160deg,#dcdcff,#ece4ff 45%,#dbe9ff);background-attachment:fixed}
+[data-theme=dark] body{background:radial-gradient(60% 45% at 50% 40%,rgba(108,77,246,.12),transparent 70%),radial-gradient(520px 420px at 4% 8%,rgba(108,77,246,.18),transparent 70%),#0d0c13;background-attachment:fixed}
+.app{transition:grid-template-columns .3s var(--e)}
+.sb{background:rgba(255,255,255,.4);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);border:1px solid rgba(255,255,255,.75);border-radius:26px;box-shadow:0 10px 40px -18px rgba(76,60,170,.35),inset 0 1px 0 rgba(255,255,255,.9);padding:14px 10px;overflow:hidden}
+[data-theme=dark] .sb{background:rgba(18,17,24,.84);border-color:rgba(255,255,255,.08);box-shadow:none}
+.logo{font-size:16px;font-weight:600;color:var(--ink);padding:2px 8px 14px;white-space:nowrap}
+.logo i{width:30px;height:30px;border-radius:10px;flex:none;background:linear-gradient(135deg,#8b6cff,#5b3fe0);box-shadow:0 6px 16px -8px rgba(76,60,170,.65),inset 0 1px 0 rgba(255,255,255,.3)}
+.grp{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#a19dbb;padding:14px 12px 5px;white-space:nowrap}
+[data-theme=dark] .grp{color:#77739a}
+.sb nav a{border-radius:14px;padding:9px 12px;font-size:13.5px;color:var(--mut);white-space:nowrap}
+.sb nav a:hover{background:var(--vio-s);color:var(--ink)}
+.sb nav a.on{background:#6c4df6;color:#fff;font-weight:500;box-shadow:0 8px 18px -10px #6c4df6}
+.sb nav a.on::before{display:none}
+.sb nav a .vi{color:var(--nc,var(--vio))}.sb nav a.on .vi{color:#fff}
+.sb nav a[data-v=home]{--nc:#3a9aa3}.sb nav a[data-v=customers]{--nc:#d9657f}.sb nav a[data-v=map]{--nc:#3f9a72}.sb nav a[data-v=create]{--nc:#7c6fd0}.sb nav a[data-v=links]{--nc:#3f9a72}.sb nav a[data-v=campaigns]{--nc:#e0963a}.sb nav a[data-v=settings]{--nc:#6e6a8f}
+.sb nav a.on .nb{background:#fff;color:#6c4df6}
+.mainw{display:flex;flex-direction:column;min-width:0}
+.top{position:sticky;top:12px;z-index:30;margin:12px 12px 0 12px;min-height:64px;padding:10px 12px 10px 12px;border-radius:22px;background:rgba(255,255,255,.4);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);border:1px solid rgba(255,255,255,.75);box-shadow:0 10px 40px -18px rgba(76,60,170,.35),inset 0 1px 0 rgba(255,255,255,.9)}
+[data-theme=dark] .top{background:rgba(18,17,24,.78);border-color:rgba(255,255,255,.08);box-shadow:none}
+.top .ttl{font-size:16px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .sub{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ibtn{width:34px;height:34px;border-radius:50%;background:var(--bg);box-shadow:var(--sh);color:var(--ink)}
+#sbBtn,.ibtn.tg{display:grid;width:40px;height:40px;border-radius:13px;background:#f5f2ff;border:1px solid #e6e0ff;box-shadow:none;color:#6c4df6;flex:none}
+[data-theme=dark] #sbBtn{background:#1c1a26;border-color:rgba(255,255,255,.08);color:#c9bcff}
+.ibtn.tg .chv{transition:transform .3s var(--e);transform-origin:14.5px 12px}
+body.sb-min .ibtn.tg .chv{transform:scaleX(-1)}
+.view{padding:16px 12px 80px 12px}
+.card{border-radius:24px;box-shadow:var(--sh);background:var(--bg)}
+html:not([data-theme=dark]) .card:not(.hero){background:#fff}
+.card h2{font-size:15px;font-weight:700;color:var(--ink)}
+.card h2 .hi{width:40px;height:40px;border-radius:50%;flex:none}
+.card h2 .hi .vi{width:17px;height:17px}
+.btn{border-radius:999px}
+.btn.pri{background:#6c4df6;box-shadow:0 8px 18px -12px #6c4df6}
+.btn.pri:hover:not(:disabled){background:#5b3fd6;filter:none}
+.btn:not(:disabled):hover{transform:translateY(-1px)}
+.btn:not(:disabled):active{transform:translateY(0) scale(.97)}
+.inp{border-radius:14px}
+.seg{border-radius:999px}.seg button{border-radius:999px}
+/* sidebar: hide/collapse */
+body.sb-min{--sbw:84px}
+body.sb-min .sb .lbl,body.sb-min .sb .grp,body.sb-min .sb .acc-sw select,body.sb-min .sb .acc-sw .dd,body.sb-min .sb .mode,body.sb-min .sb nav a .nb{display:none}
+body.sb-min .sb nav a{justify-content:center;padding:11px 0}
+body.sb-min .logo{justify-content:center;padding-inline:0}
+body.sb-min .acc-sw{justify-content:center;padding:0;margin:0 0 10px}
+body.sb-min .sb nav .grp+a,body.sb-min .sb nav a+.grp{margin-top:8px}
+body.sb-min .thm{flex-direction:column}
+body.sb-min .thm button{font-size:0;gap:0}
+body.sb-min .sb nav a{position:relative}
+body.sb-min .sb nav a:hover::after{content:attr(data-t);position:absolute;left:calc(100% + 12px);top:50%;transform:translateY(-50%);background:var(--navy);color:#fff;font-size:12.5px;padding:6px 10px;border-radius:10px;white-space:nowrap;z-index:99;pointer-events:none}
+body.sb-min .sb{overflow:visible}
+@media(max-width:980px){
+  .top{margin:10px 10px 0;top:10px}
+  .view{padding:14px 10px 80px}
+  body.sb-min{--sbw:0}
+}
+
+/* responsive tables: ยืดหดตามจอ ไม่ให้คอลัมน์ขาด */
+@media(max-width:1440px){ .tbl td .btn.sm .bt{display:none} .tbl td .btn.sm{padding:0;width:34px;min-height:34px} .tbl td .btn.sm.pri{width:34px} }
+@media(max-width:1200px){ .tbl th,.tbl td{padding-left:8px;padding-right:8px} .tbl td .muted.ell{max-width:150px} }
+@media(max-width:1180px){ .tbl.lt th:nth-child(2),.tbl.lt td:nth-child(2){display:none} }
+@media(max-width:760px){ .tbl-wrap{margin:0} }
 </style>
 </head>
 <body>
@@ -368,18 +432,18 @@ details.adv[open] summary .vi{transform:rotate(90deg)}
 
 <div class="app">
 <aside class="sb" id="sb">
-  <a class="logo" href="#home"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M3 5h18v11H10l-5 4v-4H3z"/></svg></i><span>Line what<small id="brand">ลูกค้ามาจากไหน</small></span></a>
+  <a class="logo" href="#home"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M3 5h18v11H10l-5 4v-4H3z"/></svg></i><span class="lbl">Line what<small id="brand">ลูกค้ามาจากไหน</small></span></a>
   <label class="acc-sw" title="สลับบัญชี LINE"><svg class="vi s"><use href="#i-msg"/></svg><select id="accSel" onchange="setAcc(this.value)" aria-label="บัญชี LINE"></select><svg class="vi s dd" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></label>
   <nav id="nav">
     <div class="grp">ภาพรวม</div>
-    <a href="#home" data-v="home"><svg class="vi"><use href="#i-home"/></svg>ภาพรวม</a>
-    <a href="#customers" data-v="customers"><svg class="vi"><use href="#i-users"/></svg>ลูกค้า<b class="nb" id="nbCust" hidden></b></a>
+    <a href="#home" data-v="home"><svg class="vi"><use href="#i-home"/></svg><span class="lbl">ภาพรวม</span></a>
+    <a href="#customers" data-v="customers"><svg class="vi"><use href="#i-users"/></svg><span class="lbl">ลูกค้า</span><b class="nb" id="nbCust" hidden></b></a>
     <div class="grp">ลิงก์</div>
-    <a href="#create" data-v="create"><svg class="vi"><use href="#i-wand"/></svg>สร้างลิงก์</a>
-    <a href="#links" data-v="links"><svg class="vi"><use href="#i-link"/></svg>ลิงก์ทั้งหมด</a>
-    <a href="#campaigns" data-v="campaigns"><svg class="vi"><use href="#i-mega"/></svg>แคมเปญ / แอด</a>
+    <a href="#create" data-v="create"><svg class="vi"><use href="#i-wand"/></svg><span class="lbl">สร้างลิงก์</span></a>
+    <a href="#links" data-v="links"><svg class="vi"><use href="#i-link"/></svg><span class="lbl">ลิงก์ทั้งหมด</span></a>
+    <a href="#campaigns" data-v="campaigns"><svg class="vi"><use href="#i-mega"/></svg><span class="lbl">แคมเปญ / แอด</span></a>
     <div class="grp">ระบบ</div>
-    <a href="#settings" data-v="settings"><svg class="vi"><use href="#i-cog"/></svg>ตั้งค่า</a>
+    <a href="#settings" data-v="settings"><svg class="vi"><use href="#i-cog"/></svg><span class="lbl">ตั้งค่า</span></a>
   </nav>
   <div class="foot">
     <div class="mode" id="modeBadge"></div>
@@ -389,8 +453,8 @@ details.adv[open] summary .vi{transform:rotate(90deg)}
 <div class="scrim" id="scrim"></div>
 <div class="mainw">
   <header class="top">
-    <button class="ibtn" id="sbBtn" aria-label="เมนู"><svg class="vi"><use href="#i-menu"/></svg></button>
-    <div><div class="ttl" id="ttl">ภาพรวม</div><div class="sub" id="ttlSub"></div></div>
+    <button class="ibtn tg" id="sbBtn" aria-label="ซ่อน/แสดงเมนู" title="ซ่อน/แสดงเมนู"><svg class="vi" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3.5"/><path d="M9.5 4.5v15"/><path class="chv" d="M15.5 10l-2 2 2 2"/></svg></button>
+    <div style="min-width:0"><div class="ttl" id="ttl">ภาพรวม</div><div class="sub" id="ttlSub"></div></div>
     <div class="r" id="topR"></div>
   </header>
   <main class="view" id="app"></main>
@@ -606,7 +670,7 @@ async function copyText(text, btn){
   if(btn){ btn.classList.add('ok'); const h=btn.innerHTML; btn.innerHTML=I('check','s')+'คัดลอกแล้ว'; setTimeout(()=>{btn.classList.remove('ok');btn.innerHTML=h;},1400); }
 }
 const COPY = {}; let copyN=0;
-const copyBtn = (text,label='คัดลอก',cls='sm') => { const id='c'+(++copyN); COPY[id]=text; return `<button class="btn ${cls}" onclick="copyText(COPY['${id}'],this)">${I('copy','s')}${label}</button>`; };
+const copyBtn = (text,label='คัดลอก',cls='sm') => { const id='c'+(++copyN); COPY[id]=text; return `<button class="btn ${cls}" onclick="copyText(COPY['${id}'],this)">${I('copy','s')}<span class="bt">${label}</span></button>`; };
 function showQR(code){
   $('modalBox').style.maxWidth='';
   const l=linkBy(code), url=fullLink(l), img=qrData(url,8);
@@ -901,15 +965,15 @@ V.links = () => {
   <section class="card anim">
     <div class="row">${searchBox(LQ,'ค้นหาชื่อลิงก์ แคมเปญ หรือรหัส...','LQ')}
       <div class="seg"><button class="${!LS?'on':''}" onclick="LS='';render()">ทุกช่องทาง</button>${used.map(k=>`<button class="${LS===k?'on':''}" onclick="LS='${k}';render()">${srcOf(k).name}</button>`).join('')}</div></div>
-    <div class="tbl-wrap mt"><table class="tbl">
+    <div class="tbl-wrap mt"><table class="tbl lt">
       <thead><tr><th>ชื่อลิงก์ ${tip('ชื่อที่ตั้งไว้ตอนสร้างลิงก์ พร้อมช่องทาง ตำแหน่งที่วาง และรหัสลิงก์ (#...)','l dn')}</th><th>ติดตาม ${tip('ระบบรู้อะไรจากลิงก์นี้บ้าง เช่น แอดที่ Meta เติมชื่อแคมเปญ/ชุด/ครีเอทีฟให้เอง หรือชื่อแคมเปญที่ตั้งเอง','l dn')}</th><th class="r">คลิก ${tip('จำนวนครั้งที่มีคนกดลิงก์ นับทุกครั้งที่กด แม้คนเดิมกดซ้ำ','r dn')}</th><th class="r">คนเข้า LINE ${tip('คนที่กดลิงก์แล้วไปถึง LINE จริง และระบบรู้ว่าเป็นบัญชี LINE คนไหน (ไม่นับคนที่กดแล้วปิดไปก่อน)','r dn')}</th><th class="r">% เข้า LINE ${tip('คนเข้า LINE ÷ คลิก เช่น 41% = ทุก 100 คลิก มี 41 คนไปถึง LINE','r dn')}</th><th></th></tr></thead>
       <tbody>${rows.map(l=>{const v=S.byLink[l.code]||{clicks:0,cust:0}, u=l.utm||{}; return `<tr>
-        <td><div class="src">${ico(l.source)}<div style="min-width:0"><div class="ell" style="max-width:280px">${esc(l.name)}</div><div class="muted">${ACC==='all'?esc((accById(accOfLink(l))||{}).name||'')+' · ':''}${srcOf(l.source).name}${l.place?' · '+esc(l.place):''} · #${l.code}</div></div></div></td>
+        <td><div class="src">${ico(l.source)}<div style="min-width:0"><div class="ell" style="max-width:min(280px,22vw)">${esc(l.name)}</div><div class="muted">${ACC==='all'?esc((accById(accOfLink(l))||{}).name||'')+' · ':''}${srcOf(l.source).name}${l.place?' · '+esc(l.place):''} · #${l.code}</div></div></div></td>
         <td style="max-width:240px"><div class="muted ell" title="${esc(utmString(u))}">${isAd(l)?(isCaption(l)?'<span class="chip n">Caption · ระบุแอดแล้ว</span>':'<span class="chip">ปุ่ม CTA · Meta เติมให้</span>'):`<span class="chip n">${esc(u.utm_medium||'')}</span> ${esc(u.utm_campaign||'')}`}</div></td>
         <td class="r">${fmt(v.clicks)}</td>
         <td class="r big">${fmt(v.cust)}</td>
         <td class="r">${pct(v.cust,v.clicks)}</td>
-        <td class="r" style="white-space:nowrap">${isAd(l)?`<button class="btn sm pri" onclick="showMeta('${l.code}')">${I('mega','s')}${isCaption(l)?'ลิงก์ Caption':'ใส่ใน Meta'}</button>`:copyBtn(fullLink(l))+` <button class="btn sm" onclick="showQR('${l.code}')">${I('qr','s')}QR</button>`} <button class="btn sm ic" onclick="editLink('${l.code}')" title="แก้ไข">${I('pen','s')}</button> <button class="btn sm ic dan" onclick="delLink('${l.code}')" title="ลบ">${I('trash','s')}</button></td>
+        <td class="r" style="white-space:nowrap">${isAd(l)?`<button class="btn sm pri" onclick="showMeta('${l.code}')">${I('mega','s')}<span class="bt">${isCaption(l)?'ลิงก์ Caption':'ใส่ใน Meta'}</span></button>`:copyBtn(fullLink(l))+` <button class="btn sm" onclick="showQR('${l.code}')">${I('qr','s')}<span class="bt">QR</span></button>`} <button class="btn sm ic" onclick="editLink('${l.code}')" title="แก้ไข">${I('pen','s')}</button> <button class="btn sm ic dan" onclick="delLink('${l.code}')" title="ลบ">${I('trash','s')}</button></td>
       </tr>`}).join('') || `<tr><td colspan="6" class="empty">${I('link')}<br>ยังไม่มีลิงก์<br><br><button class="btn pri" onclick="go('create')">${I('plus','s')}สร้างลิงก์แรก</button></td></tr>`}</tbody>
     </table></div>
   </section>`;
@@ -1043,7 +1107,7 @@ V.campaigns = () => {
     ${funnel(fck,fcu)}</section>
   <section class="card" style="--ic:#e0963a"><h2><span class="hi">${I(lvl[2]==='camp'?'mega':lvl[2]==='set'?'users':'star','s')}</span>แยกตาม${lvl[1]} <small>กดที่ชื่อเพื่อดูละเอียดขึ้น</small></h2>
     <div class="tbl-wrap mt"><table class="tbl"><thead><tr><th>${lvl[1]} ${tip('รายการในระดับที่เลือกอยู่ กดแถวเพื่อเจาะลงไปดูระดับถัดไป','l dn')}</th><th class="r">คลิก ${tip('จำนวนครั้งที่มีคนกดลิงก์ นับทุกครั้งที่กด แม้คนเดิมกดซ้ำ','r dn')}</th><th class="r">เข้า LINE ${tip('คนที่กดลิงก์แล้วไปถึง LINE จริง และระบบรู้ว่าเป็นบัญชี LINE คนไหน (ไม่นับคนที่กดแล้วปิดไปก่อน)','r dn')}</th><th class="r">เพิ่มเพื่อน ${tip('คนที่กดเพิ่มเพื่อน LINE OA แล้ว (รวมคนที่เป็นเพื่อนอยู่ก่อน)','r dn')}</th><th class="r">ส่งข้อความ ${tip('คนที่ทักแชตเข้ามาหาเราอย่างน้อย 1 ข้อความ','r dn')}</th><th class="r">ทัก/คลิก ${tip('ส่งข้อความ ÷ คลิก เช่น 10% = ทุก 100 คลิก มี 10 คนทักแชต','r dn')}</th></tr></thead><tbody>
-    ${rows.map((r,i)=>`<tr ${lvl[2]!=='ad'?`style="cursor:pointer" onclick="setFC('${lvl[2]}',COPY.rows[${i}])"`:''}><td><span class="ell" style="display:block;max-width:460px;font-weight:500" title="${esc(r.n)}">${esc(r.n)}</span></td>
+    ${rows.map((r,i)=>`<tr ${lvl[2]!=='ad'?`style="cursor:pointer" onclick="setFC('${lvl[2]}',COPY.rows[${i}])"`:''}><td><span class="ell" style="display:block;max-width:min(460px,30vw);font-weight:500" title="${esc(r.n)}">${esc(r.n)}</span></td>
       <td class="r">${fmt(r.clicks)}</td><td class="r">${fmt(r.cust)}</td><td class="r">${fmt(r.friend)}</td><td class="r big">${fmt(r.msg)}</td><td class="r"><span class="chip ${r.clicks&&r.msg/r.clicks>=.2?'g':'n'}">${pct(r.msg,r.clicks)}</span></td></tr>`).join('')
       || `<tr><td colspan="6" class="empty">${I('mega')}<br>ยังไม่มีข้อมูล<br><span class="muted">สร้างลิงก์แบบ "ยิงแอด Facebook / Instagram" แล้วใส่ในแอด ข้อมูลจะขึ้นที่นี่</span></td></tr>`}
     </tbody></table></div></section>
@@ -1157,7 +1221,12 @@ function render(quiet){
 $('nav').onclick = e => { const a=e.target.closest('a'); if(a){ e.preventDefault(); go(a.dataset.v); } };
 window.onhashchange = () => { const v=location.hash.slice(1); if(v!==VIEW&&V[v]){VIEW=v;render();} };
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeModal(); document.body.classList.remove('sb-open'); } });
-$('sbBtn').onclick = () => document.body.classList.toggle('sb-open');
+$('sbBtn').onclick = () => {
+  if(matchMedia('(max-width:980px)').matches){ document.body.classList.toggle('sb-open'); return; }
+  const m=document.body.classList.toggle('sb-min'); localStorage.lw_sbmin=m?'1':'';
+};
+if(localStorage.lw_sbmin) document.body.classList.add('sb-min');
+document.querySelectorAll('#nav a').forEach(a=>a.dataset.t=a.textContent.trim());
 $('scrim').onclick = () => document.body.classList.remove('sb-open');
 function setTheme(t){ document.documentElement.dataset.theme=t; localStorage.lw_theme=t; document.querySelectorAll('#thm button').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); }
 $('thm').onclick = e => { const b=e.target.closest('button'); if(b) setTheme(b.dataset.t); };
