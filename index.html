@@ -383,16 +383,16 @@ const adminKey = () => localStorage.lw_key||'';
 const Store = {
   async load(){
     if(DEMO){
-      DATA = JSON.parse(localStorage.lw_demo2||'null') || seedDemo();
+      DATA = JSON.parse(localStorage.lw_demo3||'null') || seedDemo();
       const extra = JSON.parse(localStorage.lw_demo_clicks||'[]');
       if(extra.length){ DATA.clicks.push(...extra); localStorage.lw_demo_clicks='[]'; this.saveDemo(); }
       return;
     }
     const r = await fetch(CFG.API_URL+'?action=all&key='+encodeURIComponent(adminKey()));
     const j = await r.json(); if(j.error) throw new Error(j.error);
-    DATA = {links:j.links||[], clicks:(j.clicks||[]).map(c=>Array.isArray(c)?{c:c[0],t:c[1],u:{utm_campaign:c[2]||'',utm_content:c[3]||''}}:c), customers:j.customers||[]};
+    DATA = {links:j.links||[], clicks:(j.clicks||[]).map(c=>Array.isArray(c)?{c:c[0],t:c[1],u:{utm_campaign:c[2]||'',utm_content:c[3]||'',utm_term:c[4]||''}}:c), customers:j.customers||[]};
   },
-  saveDemo(){ localStorage.lw_demo2 = JSON.stringify(DATA); },
+  saveDemo(){ localStorage.lw_demo3 = JSON.stringify(DATA); },
   async post(body){
     const r = await fetch(CFG.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,key:adminKey()})});
     const j = await r.json(); if(j.error) throw new Error(j.error); return j;
@@ -404,22 +404,23 @@ const Store = {
 function seedDemo(){
   let s=11; const rnd=()=>(s=(s*9301+49297)%233280)/233280; const pick=a=>a[Math.floor(rnd()*a.length)];
   const now=Date.now(), rc=()=>Math.random().toString(36).slice(2,8);
-  const mk=(src,name,dest,ads)=>({code:rc(),name,source:src,dest,msg:'',created:now-Math.floor(rnd()*60+20)*DAY,
+  const mk=(src,name,place,ads)=>({code:rc(),name,place,source:src,dest:'friend',msg:'',created:now-Math.floor(rnd()*60+20)*DAY,
     utm: ads? buildUtm(src,{mode:'ads',source:'',medium:'',campaign:'{{campaign.name}}',content:'{{ad.name}}',term:'{{adset.name}}',custom:[['ad_id','{{ad.id}}']]},name)
             : buildUtm(src,{mode:'organic',source:'',medium:'',campaign:slug(name),content:'',term:'',custom:[]},name)});
-  const links=[ mk('facebook','แอดจมูก 3D (Meta)','chat',1), mk('instagram','รีวิวคนไข้ IG Story','chat',0),
-    mk('tiktok','TikTok หมอตอบคำถาม','chat',1), mk('website','ปุ่ม LINE หน้าเว็บ','chat',0),
-    mk('google','Google Ads ดึงหน้า','chat',1), mk('facebook','โพสต์เพจ เสริมคาง','chat',0), mk('offline','ใบปลิวหน้าคลินิก','friend',0)];
+  const links=[ mk('facebook','แอดจมูก 3D ธ.ค.','Meta Ads',1), mk('instagram','ลิงก์ Bio IG','Bio โปรไฟล์ IG',0),
+    mk('tiktok','TikTok หมอตอบคำถาม','TikTok Ads',1), mk('website','ปุ่ม LINE หน้าเว็บ','หน้า /rhinoplasty',0),
+    mk('google','Google Ads ดึงหน้า','Search Ads',1), mk('facebook','โพสต์เพจ เสริมคาง','โพสต์เพจ 12 ธ.ค.',0), mk('offline','ใบปลิวหน้าคลินิก','เคาน์เตอร์ชั้น 1',0)];
   const camps={facebook:['[NN][จมูก] TOF AWN 141226','[NN][จมูก] MOF 011226'],tiktok:['TT_Rhino_Dec'],google:['Search_Rhinoplasty']};
   const ads={facebook:['VDO หมอเล่าเคส','ภาพ Before-After','Carousel โปร'],tiktok:['คลิป Q&A 1','คลิป Q&A 2'],google:['RSA-01']};
+  const sets={facebook:['LAL 1% คนทักแชท','Interest ศัลยกรรม 25-40','Retarget เข้าเว็บ 30 วัน'],tiktok:['Broad หญิง 20-35'],google:['คีย์เวิร์ด เสริมจมูก']};
   const w=[30,14,14,22,9,8,4], clicks=[], customers=[];
   const names=['MEMIND','win','โอ๊ต แอบติ๊ด','F','Michael','ฤทธิกร','น้องแพร','Kate','ปอนด์','Mild','ต้นข้าว','Benz','Jane','ส้มโอ','Nook','Aom','Bow','Mint','Pim','Toey','Gift','Fern','Earn','Ploy'];
-  links.forEach((l,i)=>{ for(let k=0;k<w[i]*7;k++){ const u=camps[l.source]?{utm_campaign:pick(camps[l.source]),utm_content:pick(ads[l.source])}:{utm_campaign:l.utm.utm_campaign||''};
+  links.forEach((l,i)=>{ for(let k=0;k<w[i]*7;k++){ const u=camps[l.source]?{utm_campaign:pick(camps[l.source]),utm_term:pick(sets[l.source]),utm_content:pick(ads[l.source]),ad_id:String(1202500000+Math.floor(rnd()*9999))}:{utm_campaign:l.utm.utm_campaign||'',utm_content:l.utm.utm_content||''};
     clicks.push({c:l.code,t:now-Math.floor(rnd()*30*DAY),r:rc().slice(0,4),u}); } });
-  links.forEach((l,i)=>{ if(l.dest!=='chat') return; const cl=clicks.filter(c=>c.c===l.code); for(let k=0;k<w[i];k++){ const c=pick(cl);
-    customers.push({id:'U'+rc()+rc(),name:pick(names),pic:'',code:l.code,r:c.r,u:c.u,t:c.t+Math.floor(rnd()*36e5)}); } });
-  for(let k=0;k<12;k++) customers.push({id:'U'+rc()+rc(),name:pick(names),pic:'',code:'',t:now-Math.floor(rnd()*30*DAY)});
-  const d={links,clicks,customers}; localStorage.lw_demo2=JSON.stringify(d); return d;
+  links.forEach((l,i)=>{ const cl=clicks.filter(c=>c.c===l.code); for(let k=0;k<w[i];k++){ const c=pick(cl), t=c.t+Math.floor(rnd()*6e4), fr=rnd()<.82;
+    customers.push({id:'U'+rc()+rc(),name:pick(names),pic:'',code:l.code,r:c.r,u:c.u,t,friend:fr,followAt:fr?t+3e4:0}); } });
+  for(let k=0;k<10;k++){ const t=now-Math.floor(rnd()*30*DAY); customers.push({id:'U'+rc()+rc(),name:pick(names),pic:'',code:'',t,friend:true,followAt:t}); }
+  const d={links,clicks,customers}; localStorage.lw_demo3=JSON.stringify(d); return d;
 }
 
 /* ---------------- UTM ---------------- */
@@ -454,9 +455,7 @@ function since(){ if(RANGE==='all') return 0; if(RANGE==='today'){const d=new Da
 const inR = t => t>=since();
 function baseUrl(){ if(CFG.SITE_URL) return CFG.SITE_URL.replace(/\/?$/,'/'); return location.href.split(/[?#]/)[0].replace(/[^/]*$/,''); }
 function baseLink(l){
-  let u = baseUrl()+'go.html?l='+l.code+'&oa='+encodeURIComponent(CFG.LINE_OA_ID.replace('@',''))+'&d='+l.dest;
-  if(l.msg) u += '&m='+encodeURIComponent(l.msg);
-  return u;
+  return baseUrl()+'go.html?l='+l.code+'&oa='+encodeURIComponent(CFG.LINE_OA_ID.replace('@',''));
 }
 const fullLink = l => { const q=utmString(l.utm); return baseLink(l)+(q?'&'+q:''); };
 function qrData(text, cell=6){ try{ const q=qrcode(0,'M'); q.addData(text); q.make(); return q.createDataURL(cell,2);}catch(e){return '';} }
@@ -511,11 +510,11 @@ function setRange(k){ RANGE=k; localStorage.lw_range=k; render(); }
 
 /* ---------------- views ---------------- */
 let VIEW = (location.hash||'#home').slice(1);
-const V = {}, TITLES = {home:['ภาพรวม','ลูกค้าทัก LINE มาจากไหน'],customers:['ลูกค้า','ทุกคนที่ทัก LINE พร้อมที่มา'],create:['สร้างลิงก์','ได้ลิงก์ + QR + UTM ในครั้งเดียว'],links:['ลิงก์ทั้งหมด','ลิงก์ไหนได้ลูกค้าจริง'],campaigns:['แคมเปญ / แอด','จาก UTM ที่ติดมากับลิงก์'],settings:['ตั้งค่า','การเชื่อมต่อและวิธีใช้งาน']};
+const V = {}, TITLES = {home:['ภาพรวม','ลูกค้าที่เพิ่มเพื่อน LINE มาจากไหน'],customers:['ลูกค้า','ทุกคนที่กดลิงก์และเพิ่มเพื่อน พร้อมที่มา'],create:['สร้างลิงก์','ได้ลิงก์ + QR + UTM ในครั้งเดียว'],links:['ลิงก์ทั้งหมด','ลิงก์ไหนได้ลูกค้าจริง'],campaigns:['แคมเปญ / แอด','ลูกค้ามาจากแคมเปญ ชุดโฆษณา ครีเอทีฟไหน'],settings:['ตั้งค่า','การเชื่อมต่อและวิธีใช้งาน']};
 
 V.home = () => {
   const S = stats();
-  const tracked = S.custs.filter(c=>c.code).length;
+  const tracked = S.custs.filter(c=>c.code).length, friends = S.custs.filter(c=>c.friend).length;
   const srcRows = Object.entries(S.bySrc).sort((a,b)=>b[1].cust-a[1].cust||b[1].clicks-a[1].clicks);
   const maxC = Math.max(1,...srcRows.map(r=>r[1].cust));
   const top = Object.entries(S.byLink).filter(([c])=>linkBy(c)).sort((a,b)=>b[1].cust-a[1].cust||b[1].clicks-a[1].clicks).slice(0,5);
@@ -527,13 +526,13 @@ V.home = () => {
   return `
   <div class="row between" style="margin-bottom:16px">${rangeSeg()}<button class="btn pri" onclick="go('create')">${I('plus','s')}สร้างลิงก์</button></div>
   <div class="grid g4 anim">
-    <div class="card kpi hero"><div class="kh"><span class="hi">${I('users','s')}</span>ลูกค้าทักเข้ามา</div><div class="v" data-count="${S.custs.length}">0</div><small>รู้ที่มา ${fmt(tracked)} คน (${pct(tracked,S.custs.length)})</small></div>
-    <div class="card kpi"><div class="kh"><span class="hi">${I('click','s')}</span>คนกดลิงก์</div><div class="v" data-count="${S.clicks.length}">0</div><small>จากทุกลิงก์ที่สร้าง</small></div>
-    <div class="card kpi"><div class="kh"><span class="hi">${I('target','s')}</span>กดแล้วทักจริง</div><div class="v">${pct(tracked,S.clicks.length)}</div><small>ทุก 100 คลิก ได้ลูกค้า ${S.clicks.length?Math.round(tracked/S.clicks.length*100):0} คน</small></div>
+    <div class="card kpi hero"><div class="kh"><span class="hi">${I('users','s')}</span>ลูกค้าที่รู้ว่าเป็นใคร</div><div class="v" data-count="${S.custs.length}">0</div><small>รู้ที่มา ${fmt(tracked)} คน (${pct(tracked,S.custs.length)})</small></div>
+    <div class="card kpi"><div class="kh"><span class="hi">${I('click','s')}</span>คนกดลิงก์</div><div class="v" data-count="${S.clicks.length}">0</div><small>กดแล้วระบุตัวตนได้ ${pct(tracked,S.clicks.length)}</small></div>
+    <div class="card kpi"><div class="kh"><span class="hi">${I('check','s')}</span>เพิ่มเพื่อนแล้ว</div><div class="v" data-count="${friends}">0</div><small>${pct(friends,S.custs.length)} ของลูกค้าที่รู้ตัวตน</small></div>
     <div class="card kpi"><div class="kh"><span class="hi">${I('star','s')}</span>ช่องทางที่ดีที่สุด</div><div class="v" style="font-size:19px;margin-top:14px">${best?`<span class="src">${ico(best[0])}${srcOf(best[0]).name}</span>`:'–'}</div><small>${best?fmt(best[1].cust)+' ลูกค้า':'ยังไม่มีข้อมูล'}</small></div>
   </div>
   <div class="grid g2 mt anim">
-    <section class="card"><h2><span class="hi">${I('chart','s')}</span>ลูกค้ามาจากช่องทางไหน</h2><p class="hint" style="margin-top:4px">นับจากรหัสลิงก์ที่ลูกค้าส่งเข้ามาในแชท</p>
+    <section class="card"><h2><span class="hi">${I('chart','s')}</span>ลูกค้ามาจากช่องทางไหน</h2><p class="hint" style="margin-top:4px">นับจากลิงก์ที่ลูกค้ากดก่อนเพิ่มเพื่อน</p>
       <div class="mt">${srcRows.length? srcRows.map(([k,v],i)=>`
         <div class="sbar"><span class="src">${ico(k)}<span class="ell">${srcOf(k).name}</span></span>
           <div class="track"><div class="fill" style="width:${v.cust/maxC*100}%;background:${srcColor(k)};animation-delay:${i*.06}s"></div></div>
@@ -556,14 +555,16 @@ V.home = () => {
 
 function custRow(c){
   const l=linkBy(c.code), src=custSource(c), u=c.u||{};
-  const sub = l ? esc(l.name)+(u.utm_campaign?' · '+esc(u.utm_campaign):'')+(u.utm_content?' · '+esc(u.utm_content):'') : 'ไม่ได้มาจากลิงก์ที่สร้าง';
+  const ad=[u.utm_campaign&&'แคมเปญ: '+u.utm_campaign, u.utm_term&&'ชุดโฆษณา: '+u.utm_term, u.utm_content&&'ครีเอทีฟ: '+u.utm_content].filter(Boolean);
+  const sub = l ? esc(l.name)+(l.place?' · '+esc(l.place):'') : 'ไม่ได้มาจากลิงก์ที่สร้าง';
   return `<div class="it"><div class="av">${c.pic?`<img src="${esc(c.pic)}" alt="" loading="lazy">`:esc((c.name||'?').slice(0,1))}</div>
-    <div class="grow"><div class="ell" style="font-weight:500">${esc(c.name||'ไม่ทราบชื่อ')}</div><div class="muted ell" title="${sub}">${sub}</div></div>
+    <div class="grow"><div class="row" style="gap:8px"><span class="ell" style="font-weight:500">${esc(c.name||'ไม่ทราบชื่อ')}</span>${c.friend?'<span class="chip g">เพิ่มเพื่อนแล้ว</span>':'<span class="chip n">ยังไม่เพิ่มเพื่อน</span>'}</div>
+      <div class="muted ell" title="${sub}">${sub}</div>${ad.length?`<div class="muted ell" style="font-size:12px" title="${esc(ad.join(' · '))}">${esc(ad.join(' · '))}</div>`:''}</div>
     <div style="text-align:right;flex:none">${tag(src)}<div class="muted" style="margin-top:3px">${when(c.t)}</div></div></div>`;
 }
 
 /* ---- create ---- */
-const freshForm = () => ({sources:['facebook'], name:'', dest:'chat', msg:'',
+const freshForm = () => ({sources:['facebook'], name:'', places:{},
   utm:{mode:'ads', source:'', medium:'', campaign:'{{campaign.name}}', content:'{{ad.name}}', term:'{{adset.name}}', custom:[['ad_id','{{ad.id}}']]}});
 let F = freshForm(), LAST=[];
 function setMode(m){
@@ -572,6 +573,7 @@ function setMode(m){
   else Object.assign(F.utm,{campaign:slug(F.name),content:'',term:'',custom:[]});
   render();
 }
+const PLACE_EX = {facebook:'Meta Ads / โพสต์เพจ',instagram:'Bio IG / Story',tiktok:'Bio TikTok / TikTok Ads',google:'Search Ads',website:'ปุ่มหน้าเว็บ /rhinoplasty',youtube:'คำอธิบายคลิป',offline:'ใบปลิว / เคาน์เตอร์',other:'กลุ่ม LINE / อีเมล'};
 const UF = [
   ['source','ที่มาของแคมเปญ','utm_source','เว้นว่าง = ใช้ชื่อช่องทางที่เลือกให้อัตโนมัติ เช่น facebook, instagram'],
   ['medium','สื่อในแคมเปญ','utm_medium','เว้นว่าง = อัตโนมัติ (แอด: paid_social / cpc · โพสต์: organic)'],
@@ -585,7 +587,8 @@ function insDyn(path,v){
   if(a==='custom'){ F.utm.custom[+b][1]=(F.utm.custom[+b][1]||'')+v; } else { F.utm[a]=(F.utm[a]||'')+v; }
   render(); updPreview();
 }
-function previewLinks(){ const nm=F.name.trim()||'ชื่อลิงก์'; return F.sources.map(s=>({source:s,utm:buildUtm(s,F.utm,nm)})); }
+function utmFor(s,nm){ const o=buildUtm(s,F.utm,nm); if(!o.utm_content && (F.places[s]||'').trim()) o.utm_content=slug(F.places[s]); return o; }
+function previewLinks(){ const nm=F.name.trim()||'ชื่อลิงก์'; return F.sources.map(s=>({source:s,utm:utmFor(s,nm)})); }
 function updPreview(){
   const el=$('pv'); if(!el) return;
   el.innerHTML = F.sources.length ? previewLinks().map(p=>`<div class="row" style="align-items:flex-start;gap:10px;margin-bottom:8px">${ico(p.source,'sm')}<div class="code" style="flex:1">${hiDyn(utmString(p.utm))||'<span class="muted">ไม่มีพารามิเตอร์</span>'}</div></div>`).join('') : '<span class="muted">เลือกช่องทางก่อน</span>';
@@ -601,18 +604,18 @@ V.create = () => `
       `<button class="${F.sources.includes(k)?'on':''}" onclick="toggleSrc('${k}')">${ico(k,'lg')}<span>${s.name}</span>${F.sources.includes(k)?`<span class="ck">${I('check')}</span>`:''}</button>`).join('')}</div>
   </section>
   <section class="card step" style="--ac:#e0963a">
-    <div class="st-h"><div class="st-n">2</div><div><h3>ตั้งชื่อให้จำง่าย</h3><p class="hint">เช่น ชื่อโปร ชื่อแอด หรือชื่อโพสต์</p></div></div>
+    <div class="st-h"><div class="st-n">2</div><div><h3>แต่ละลิงก์จะวางไว้ที่ไหน?</h3><p class="hint">ตั้งชื่อตำแหน่งให้จำง่าย เช่น Bio IG, ปุ่มหน้าเว็บ /rhinoplasty, โพสต์เพจ 15 ธ.ค. ระบบจะบอกได้ว่าลูกค้ากดมาจากตรงไหน</p></div></div>
+    <label class="lbl">ชื่อชุดลิงก์ / โปร</label>
     <input class="inp" id="fName" placeholder="เช่น โปรเสริมจมูก ธ.ค." value="${esc(F.name)}" oninput="F.name=this.value;if(F.utm.mode==='organic'){F.utm.campaign=slug(this.value);const c=document.getElementById('u_campaign');if(c)c.value=F.utm.campaign;}updPreview()">
+    ${F.sources.length?`<div class="ub mt">${F.sources.map(k=>`<div class="k"><span class="src">${ico(k,'sm')}${srcOf(k).name}</span></div>
+      <div class="f"><input class="inp" placeholder="วางที่ไหน เช่น ${PLACE_EX[k]||'ระบุตำแหน่ง'}" value="${esc(F.places[k]||'')}" oninput="F.places['${k}']=this.value;updPreview()"></div>`).join('')}</div>`:''}
   </section>
   <section class="card step" style="--ac:#d9657f">
-    <div class="st-h"><div class="st-n">3</div><div><h3>กดลิงก์แล้วให้ลูกค้าไปที่ไหน?</h3></div></div>
-    <div class="opt">
-      <button class="${F.dest==='chat'?'on':''}" onclick="F.dest='chat';render()"><b>${I('msg','s')}เปิดแชทพร้อมข้อความ <span class="rec">แนะนำ</span></b><span class="muted">ลูกค้ากดส่งข้อความที่มีรหัส ระบบรู้ทันทีว่าคนนี้มาจากลิงก์และแอดไหน</span></button>
-      <button class="${F.dest==='friend'?'on':''}" onclick="F.dest='friend';render()"><b>${I('plus','s')}เพิ่มเพื่อนอย่างเดียว</b><span class="muted">ง่ายสุดสำหรับลูกค้า แต่นับได้แค่คลิก ไม่รู้ว่าเป็นใคร</span></button>
+    <div class="st-h"><div class="st-n">3</div><div style="flex:1"><h3>ลูกค้ากดแล้วไปที่ไหน?</h3></div></div>
+    <div class="opt" style="grid-template-columns:1fr">
+      <button class="on" style="cursor:default"><b>${I('plus','s')}ไปหน้าเพิ่มเพื่อน LINE ${esc(CFG.LINE_OA_ID)}</b>
+        <span class="muted">${CFG.LIFF_ID?'ระบบผ่าน LIFF ก่อน 1 วินาที เพื่อรู้ชื่อ รูป และ LINE ID ของลูกค้า แล้วพาไปหน้าเพิ่มเพื่อนทันที':'ยังไม่ได้ใส่ LIFF_ID ใน config.js ตอนนี้นับได้แค่คลิก ยังไม่รู้ว่าลูกค้าเป็นใคร'}</span></button>
     </div>
-    ${F.dest==='chat'?`<label class="lbl mt">ข้อความที่ลูกค้าจะส่ง (แก้ได้)</label>
-      <textarea class="inp" oninput="F.msg=this.value" placeholder="${esc(CFG.DEFAULT_MESSAGE)}">${esc(F.msg)}</textarea>
-      <p class="muted" style="margin-top:6px">ระบบจะต่อรหัสสั้นๆ เช่น <b>#ab12cd-x7k2</b> ไว้ท้ายข้อความให้อัตโนมัติ</p>`:''}
   </section>
   <section class="card step" style="--ac:#2f9e9a">
     <div class="st-h"><div class="st-n">4</div><div style="flex:1"><h3>พารามิเตอร์ URL (UTM)</h3><p class="hint">แบบเดียวกับหน้า "สร้างพารามิเตอร์ URL" ของ Meta ใช้ดูว่าลูกค้ามาจากแคมเปญ ชุดโฆษณา และโฆษณาไหน</p></div></div>
@@ -638,7 +641,7 @@ function newCode(){ let c; do{ c=Math.random().toString(36).slice(2,8); }while(!
 async function createLinks(){
   const btn=$('mkBtn'); btn.disabled=true; btn.innerHTML='กำลังสร้าง...';
   const nm=F.name.trim();
-  const arr = F.sources.map(s=>({code:newCode(),name:nm,source:s,dest:F.dest,msg:F.dest==='chat'?F.msg.trim():'',created:Date.now(),utm:buildUtm(s,F.utm,nm)}));
+  const arr = F.sources.map(s=>({code:newCode(),name:nm,place:(F.places[s]||'').trim(),source:s,dest:'friend',msg:'',created:Date.now(),utm:utmFor(s,nm)}));
   try{ await Store.addLinks(arr); LAST=arr; F=freshForm(); render(); window.scrollTo({top:0,behavior:'smooth'}); toast('สร้างลิงก์เรียบร้อย'); }
   catch(e){ alert('สร้างไม่สำเร็จ: '+e.message); btn.disabled=false; btn.innerHTML=I('wand','s')+'สร้างลิงก์ + QR'; }
 }
@@ -648,7 +651,7 @@ const resultCard = () => `
     <p class="hint">โพสต์ทั่วไป ใช้ <b>ลิงก์เต็ม</b> · ยิงแอด Meta ใส่ <b>ลิงก์หลัก</b> ในช่อง URL เว็บไซต์ และ <b>พารามิเตอร์</b> ในช่อง "พารามิเตอร์ URL"</p>
     ${LAST.map(l=>{const full=fullLink(l), base=baseLink(l), q=utmString(l.utm); return `
       <div class="res-it"><img src="${qrData(full,4)}" alt="QR">
-        <div style="min-width:0"><div class="row">${tag(l.source)}<b>${esc(l.name)}</b><span class="chip n">#${l.code}</span></div>
+        <div style="min-width:0"><div class="row">${tag(l.source)}<b>${esc(l.name)}</b>${l.place?`<span class="muted">· ${esc(l.place)}</span>`:''}<span class="chip n">#${l.code}</span></div>
           <div class="lbl">ลิงก์เต็ม (มี UTM)</div><div class="code">${hiDyn(full)}</div>
           <div class="row" style="margin-top:8px">${copyBtn(full,'คัดลอกลิงก์เต็ม','sm pri')}<a class="btn sm" download="QR-${esc(l.name)}-${l.source}.png" href="${qrData(full,10)}">${I('dl','s')}QR</a><a class="btn sm" href="${esc(full)}" target="_blank" rel="noopener">${I('ext','s')}ทดลองกด</a></div>
           ${q?`<details class="adv mt"><summary>${I('chev','s')}แยกช่องสำหรับใส่ในแอด (Meta / TikTok / Google)</summary>
@@ -662,7 +665,7 @@ let LQ='', LS='';
 const searchBox = (val,ph,setter) => `<div class="search">${I('search','s')}<input class="inp" placeholder="${ph}" value="${esc(val)}" oninput="${setter}=this.value;clearTimeout(window._q);window._q=setTimeout(()=>{render(true);const i=document.querySelector('.search input');i.focus();i.setSelectionRange(99,99)},250)"></div>`;
 V.links = () => {
   const S = stats();
-  const rows = DATA.links.filter(l=>(!LS||l.source===LS)&&(!LQ||(l.name+l.code+JSON.stringify(l.utm||{})).toLowerCase().includes(LQ.toLowerCase())));
+  const rows = DATA.links.filter(l=>(!LS||l.source===LS)&&(!LQ||(l.name+(l.place||'')+l.code+JSON.stringify(l.utm||{})).toLowerCase().includes(LQ.toLowerCase())));
   const used = [...new Set(DATA.links.map(l=>l.source))];
   return `
   <div class="row between" style="margin-bottom:16px">${rangeSeg()}<button class="btn pri" onclick="go('create')">${I('plus','s')}สร้างลิงก์</button></div>
@@ -670,13 +673,13 @@ V.links = () => {
     <div class="row">${searchBox(LQ,'ค้นหาชื่อลิงก์ แคมเปญ หรือรหัส...','LQ')}
       <div class="seg"><button class="${!LS?'on':''}" onclick="LS='';render()">ทุกช่องทาง</button>${used.map(k=>`<button class="${LS===k?'on':''}" onclick="LS='${k}';render()">${srcOf(k).name}</button>`).join('')}</div></div>
     <div class="tbl-wrap mt"><table class="tbl">
-      <thead><tr><th>ชื่อลิงก์</th><th>UTM</th><th class="r">คลิก</th><th class="r">ลูกค้า</th><th class="r">ทัก/คลิก</th><th></th></tr></thead>
+      <thead><tr><th>ชื่อลิงก์</th><th>UTM</th><th class="r">คลิก</th><th class="r">ลูกค้า</th><th class="r">ลูกค้า/คลิก</th><th></th></tr></thead>
       <tbody>${rows.map(l=>{const v=S.byLink[l.code]||{clicks:0,cust:0}, u=l.utm||{}; return `<tr>
-        <td><div class="src">${ico(l.source)}<div style="min-width:0"><div class="ell" style="max-width:280px">${esc(l.name)}</div><div class="muted">${srcOf(l.source).name} · ${l.dest==='chat'?'แชท':'เพิ่มเพื่อน'} · #${l.code}</div></div></div></td>
+        <td><div class="src">${ico(l.source)}<div style="min-width:0"><div class="ell" style="max-width:280px">${esc(l.name)}</div><div class="muted">${srcOf(l.source).name}${l.place?' · '+esc(l.place):''} · #${l.code}</div></div></div></td>
         <td style="max-width:240px"><div class="muted ell" title="${esc(utmString(u))}">${u.utm_medium?`<span class="chip n">${esc(u.utm_medium)}</span> `:''}${esc(u.utm_campaign||'–')}</div></td>
         <td class="r">${fmt(v.clicks)}</td>
-        <td class="r big">${l.dest==='chat'?fmt(v.cust):'<span class="muted" title="ลิงก์แบบเพิ่มเพื่อนนับลูกค้าไม่ได้">–</span>'}</td>
-        <td class="r">${l.dest==='chat'?pct(v.cust,v.clicks):'–'}</td>
+        <td class="r big">${fmt(v.cust)}</td>
+        <td class="r">${pct(v.cust,v.clicks)}</td>
         <td class="r" style="white-space:nowrap">${copyBtn(fullLink(l))} <button class="btn sm" onclick="showQR('${l.code}')">${I('qr','s')}QR</button> <button class="btn sm ic dan" onclick="delLink('${l.code}')" title="ลบ">${I('trash','s')}</button></td>
       </tr>`}).join('') || `<tr><td colspan="6" class="empty">${I('link')}<br>ยังไม่มีลิงก์<br><br><button class="btn pri" onclick="go('create')">${I('plus','s')}สร้างลิงก์แรก</button></td></tr>`}</tbody>
     </table></div>
@@ -686,22 +689,27 @@ async function delLink(code){ const l=linkBy(code); if(!confirm(`ลบลิง
   try{ await Store.deleteLink(code); render(); toast('ลบแล้ว'); }catch(e){ alert('ลบไม่สำเร็จ: '+e.message); } }
 
 /* ---- campaigns (UTM) ---- */
+let CK='utm_campaign';
 V.campaigns = () => {
   const S = stats();
-  const rows = Object.entries(S.byCamp).map(([k,v])=>{const [s,...c]=k.split('|');return {s,c:c.join('|'),...v};}).sort((a,b)=>b.cust-a.cust||b.clicks-a.clicks);
-  const ads = {}; S.custs.forEach(c=>{ const u=c.u||{}; if(!u.utm_content||!c.code) return; const k=custSource(c)+'|'+u.utm_content; ads[k]=(ads[k]||0)+1; });
-  const adRows = Object.entries(ads).sort((a,b)=>b[1]-a[1]).slice(0,10), amax=Math.max(1,...adRows.map(r=>r[1]));
+  const g = {};
+  const keyOf = (src,u) => { const v=(u||{})[CK]; return v ? src+'|'+v : null; };
+  S.clicks.forEach(c=>{ const l=linkBy(c.c); if(!l) return; const k=keyOf(l.source,c.u); if(!k) return; (g[k]=g[k]||{clicks:0,cust:0,friend:0}).clicks++; });
+  S.custs.forEach(c=>{ if(!c.code) return; const k=keyOf(custSource(c),c.u); if(!k) return; const o=(g[k]=g[k]||{clicks:0,cust:0,friend:0}); o.cust++; if(c.friend) o.friend++; });
+  const rows = Object.entries(g).map(([k,v])=>{const [s,...c]=k.split('|');return {s,c:c.join('|'),...v};}).sort((a,b)=>b.cust-a.cust||b.clicks-a.clicks);
+  const max = Math.max(1,...rows.map(r=>r.cust));
+  const tabs = [['utm_campaign','แคมเปญ','mega'],['utm_term','ชุดโฆษณา (Ad set)','users'],['utm_content','ครีเอทีฟ / โฆษณา','star']];
   return `
-  <div class="row between" style="margin-bottom:16px">${rangeSeg()}</div>
-  <div class="grid g2 anim">
-    <section class="card"><h2><span class="hi">${I('mega','s')}</span>แคมเปญ <small>utm_campaign</small></h2>
-      <div class="tbl-wrap mt"><table class="tbl"><thead><tr><th>แคมเปญ</th><th class="r">คลิก</th><th class="r">ลูกค้า</th><th class="r">ทัก/คลิก</th></tr></thead><tbody>
-      ${rows.map(r=>`<tr><td><div class="src">${ico(r.s,'sm')}<span class="ell" style="max-width:320px">${esc(r.c)}</span></div></td><td class="r">${fmt(r.clicks)}</td><td class="r big">${fmt(r.cust)}</td><td class="r">${pct(r.cust,r.clicks)}</td></tr>`).join('')
-        || `<tr><td colspan="4" class="empty">${I('mega')}<br>ยังไม่มีข้อมูล UTM<br><span class="muted">สร้างลิงก์โดยตั้งค่าขั้นที่ 4 แล้วข้อมูลจะขึ้นที่นี่</span></td></tr>`}
-      </tbody></table></div></section>
-    <section class="card" style="--ic:#3f9a72"><h2><span class="hi">${I('star','s')}</span>โฆษณาที่ได้ลูกค้ามากสุด <small>utm_content</small></h2>
-      <div class="mt">${adRows.map(([k,n],i)=>{const [s,...a]=k.split('|');return `<div class="sbar" style="grid-template-columns:minmax(0,1fr) 120px 40px"><span class="src">${ico(s,'sm')}<span class="ell">${esc(a.join('|'))}</span></span><div class="track"><div class="fill" style="width:${n/amax*100}%;background:#3f9a72;animation-delay:${i*.05}s"></div></div><div class="n">${n}</div></div>`}).join('') || '<div class="empty">ยังไม่มีข้อมูล</div>'}</div></section>
-  </div>`;
+  <div class="row between" style="margin-bottom:16px">${rangeSeg()}
+    <div class="seg">${tabs.map(([k,t,ic])=>`<button class="${CK===k?'on':''}" onclick="CK='${k}';render()">${I(ic,'s')} ${t}</button>`).join('')}</div></div>
+  <section class="card anim"><h2><span class="hi">${I(tabs.find(t=>t[0]===CK)[2],'s')}</span>${tabs.find(t=>t[0]===CK)[1]} <small>${CK}</small></h2>
+    <p class="hint" style="margin-top:4px">ใช้ได้กับลิงก์ที่ตั้ง UTM ไว้ในขั้นที่ 4 · แอด Meta จะได้ชื่อจริงจากค่าไดนามิก ${'{{'}campaign.name${'}}'} ${'{{'}adset.name${'}}'} ${'{{'}ad.name${'}}'}</p>
+    <div class="tbl-wrap mt"><table class="tbl"><thead><tr><th>ชื่อ</th><th style="width:24%"></th><th class="r">คลิก</th><th class="r">ลูกค้า</th><th class="r">เพิ่มเพื่อน</th><th class="r">ลูกค้า/คลิก</th></tr></thead><tbody>
+    ${rows.map((r,i)=>`<tr><td><div class="src">${ico(r.s,'sm')}<span class="ell" style="max-width:380px" title="${esc(r.c)}">${esc(r.c)}</span></div></td>
+      <td><div class="track"><div class="fill" style="width:${r.cust/max*100}%;background:var(--vio);animation-delay:${i*.04}s"></div></div></td>
+      <td class="r">${fmt(r.clicks)}</td><td class="r big">${fmt(r.cust)}</td><td class="r">${fmt(r.friend)}</td><td class="r">${pct(r.cust,r.clicks)}</td></tr>`).join('')
+      || `<tr><td colspan="6" class="empty">${I('mega')}<br>ยังไม่มีข้อมูล<br><span class="muted">สร้างลิงก์โดยตั้งค่า UTM ในขั้นที่ 4 แล้วข้อมูลจะขึ้นที่นี่</span></td></tr>`}
+    </tbody></table></div></section>`;
 };
 
 /* ---- customers ---- */
@@ -725,19 +733,21 @@ V.settings = () => `
   <div class="grid anim" style="gap:16px">
   <section class="card"><h2><span class="hi">${I('bolt','s')}</span>ระบบทำงานยังไง</h2>
     <div class="how"><div><b>1</b>สร้างลิงก์แยกตามช่องทาง ใส่ UTM / ค่าไดนามิกของแอดได้</div>
-      <div><b>2</b>ลูกค้ากดลิงก์ → ระบบเก็บคลิก + UTM → เปิด LINE พร้อมข้อความที่มีรหัส</div>
-      <div><b>3</b>ลูกค้ากดส่ง → LINE แจ้งระบบ → รู้ว่าคนนี้มาจากช่องทาง แคมเปญ และแอดไหน</div></div></section>
+      <div><b>2</b>ลูกค้ากดลิงก์ → ระบบเก็บคลิก + UTM → เปิด LIFF ใน LINE (ไม่ถึง 1 วินาที) → รู้ชื่อ รูป LINE ID</div>
+      <div><b>3</b>พาไปหน้าเพิ่มเพื่อน → LINE แจ้งระบบว่าเพิ่มแล้ว → รู้ว่าคนนี้มาจากตำแหน่ง แคมเปญ ชุดโฆษณา ครีเอทีฟไหน</div></div></section>
   <section class="card" style="--ic:#3f9a72"><h2><span class="hi">${I('shield','s')}</span>ค่าปัจจุบัน <small>แก้ได้ที่ไฟล์ config.js</small></h2>
     <dl class="kv mt">
       <dt>สถานะ</dt><dd>${DEMO?'<span class="chip" style="background:var(--warn-s);color:var(--warn)">โหมดตัวอย่าง</span> ยังไม่ได้ใส่ API_URL ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น':'<span class="chip g">เชื่อมต่อแล้ว</span> Google Sheets'}</dd>
       <dt>ชื่อธุรกิจ</dt><dd>${esc(CFG.BRAND)||'–'}</dd>
+      <dt>LIFF ID</dt><dd>${CFG.LIFF_ID?esc(CFG.LIFF_ID):'<span style="color:var(--bad)">ยังไม่ได้ตั้ง (นับได้แค่คลิก)</span>'}</dd>
+      <dt>LIFF Endpoint URL</dt><dd class="code">${esc(baseUrl())}liff.html</dd>
       <dt>LINE OA</dt><dd>${esc(CFG.LINE_OA_ID)||'<span style="color:var(--bad)">ยังไม่ได้ตั้ง</span>'}</dd>
       <dt>ลิงก์จะขึ้นต้นด้วย</dt><dd class="code">${esc(baseUrl())}go.html</dd>
       <dt>API_URL</dt><dd class="code">${esc(CFG.API_URL)||'–'}</dd>
     </dl></section>
   ${DEMO?`<section class="card" style="--ic:#e0963a"><h2><span class="hi">${I('star','s')}</span>ข้อมูลตัวอย่าง</h2><p class="hint" style="margin-top:4px">ตอนนี้แสดงข้อมูลสมมติให้ลองใช้งาน</p>
     <div class="row mt"><button class="btn" onclick="localStorage.removeItem('lw_demo2');boot()">สร้างข้อมูลตัวอย่างใหม่</button>
-    <button class="btn dan" onclick="if(confirm('ล้างข้อมูลตัวอย่างทั้งหมด?')){localStorage.lw_demo2=JSON.stringify({links:[],clicks:[],customers:[]});boot()}">${I('trash','s')}เริ่มจากว่างเปล่า</button></div></section>`
+    <button class="btn dan" onclick="if(confirm('ล้างข้อมูลตัวอย่างทั้งหมด?')){localStorage.lw_demo3=JSON.stringify({links:[],clicks:[],customers:[]});boot()}">${I('trash','s')}เริ่มจากว่างเปล่า</button></div></section>`
   :`<section class="card" style="--ic:#d9657f"><h2><span class="hi">${I('shield','s')}</span>รหัสผู้ดูแล</h2><p class="hint" style="margin-top:4px">รหัสเดียวกับ ADMIN_KEY ใน Google Apps Script (เก็บไว้ในเบราว์เซอร์นี้)</p>
     <div class="row mt"><input class="inp" id="kIn" type="password" style="max-width:320px" value="${esc(adminKey())}"><button class="btn pri" onclick="localStorage.lw_key=$('kIn').value;boot()">บันทึก</button></div></section>`}
   </div>`;
