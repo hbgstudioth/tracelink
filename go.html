@@ -12,7 +12,8 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Prompt',system-ui,sans-serif;background:#fff;color:#111;text-align:center;padding:24px}
-.card{max-width:340px;width:100%;animation:in .35s ease-out both}
+.card{max-width:340px;width:100%;visibility:hidden}
+body.slow .card{visibility:visible;animation:in .35s ease-out both}
 @keyframes in{from{opacity:0;transform:translateY(8px)}}
 .av{width:84px;height:84px;border-radius:50%;margin:0 auto 14px;background:#f2f3f5;display:grid;place-items:center;font-size:30px;font-weight:600;color:#06C755;overflow:hidden;box-shadow:0 0 0 4px #fff,0 0 0 5px #e9ebee}
 .av img{width:100%;height:100%;object-fit:cover}
@@ -86,7 +87,7 @@ a.btn:active{opacity:.85}
   }
   document.getElementById('btn').href = url;
 
-  // จังหวัดโดยประมาณ จาก IP ตอนกดลิงก์ (ปิดได้ด้วย GEO:false ใน config.js) รอไม่เกิน 0.7 วินาที
+  // จังหวัดโดยประมาณ จาก IP ตอนกดลิงก์ (ปิดได้ด้วย GEO:false ใน config.js) รอไม่เกิน 0.45 วินาที
   var sent = false;
   function send(g){
     if (sent) return; sent = true;
@@ -101,17 +102,18 @@ a.btn:active{opacity:.85}
         try { var a = JSON.parse(localStorage.lw_demo_clicks||'[]'); a.push({c:code,t:Date.now(),r:r,u:u,g:g||{}}); localStorage.lw_demo_clicks = JSON.stringify(a); } catch(e) {}
       }
     }
-    setTimeout(function(){ location.replace(url); }, 120);
+    setTimeout(function(){ location.replace(url); }, 60);
   }
   if (code && CFG.GEO !== false && window.fetch) {
-    var t = setTimeout(function(){ send({}); }, 700);
+    var t = setTimeout(function(){ send({}); }, 450);
     fetch('https://get.geojs.io/v1/ip/geo.json').then(function(r){ return r.json(); }).then(function(j){
       clearTimeout(t); send({rg:String(j.region||'').slice(0,60), ct:String(j.city||'').slice(0,60), cc:String(j.country_code||'').slice(0,4)});
     }).catch(function(){ clearTimeout(t); send({}); });
   } else {
-    setTimeout(function(){ send({}); }, 280);
+    send({});
   }
 })();
 </script>
+<script>setTimeout(function(){document.body.classList.add('slow')},2500)</script>
 </body>
 </html>

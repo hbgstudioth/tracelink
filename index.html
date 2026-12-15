@@ -927,7 +927,8 @@ function custCard(c){
 /* ---- create ---- */
 const AD_SPOTS = [
   {k:'cta',     t:'ปุ่ม CTA (URL เว็บไซต์ของแอด)', d:'Meta เติมชื่อแคมเปญ ชุดโฆษณา ครีเอทีฟ ให้เองอัตโนมัติ ไม่ต้องกรอก'},
-  {k:'caption', t:'Caption (ข้อความหลักของแอด)',   d:'ลิงก์ใน Caption Meta ไม่เติมค่าให้ ต้องระบุแคมเปญ ชุดโฆษณา ครีเอทีฟ ด้านล่าง'}
+  {k:'caption', t:'Caption (ข้อความหลักของแอด)',   d:'ลิงก์ใน Caption Meta ไม่เติมค่าให้ ต้องระบุแคมเปญ ชุดโฆษณา ครีเอทีฟ ด้านล่าง'},
+  {k:'comment', t:'คอมเมนต์ใต้แอด', d:'ลิงก์ในคอมเมนต์ (เช่น คอมเมนต์ปักหมุด) Meta ไม่เติมค่าให้ ต้องระบุแคมเปญ ชุดโฆษณา ครีเอทีฟ ด้านล่าง'},
 ];
 const freshForm = () => ({kind:'meta', camp:'', places:[], other:'', ad:{spots:['cta'], camps:[newCamp()]}});
 function newCamp(){ return {n:'', sets:[newSet()]}; }
@@ -954,7 +955,7 @@ document.addEventListener('click',e=>{ if(DD && !e.target.closest('.dd')) ddTog(
 function togPlace(t){ F.places = F.places.includes(t)? F.places.filter(x=>x!==t) : [...F.places,t]; render(); }
 const known = key => [...new Set(DATA.clicks.filter(c=>isAd(linkBy(c.c))).map(c=>(c.u||{})[key]).filter(Boolean))].sort();
 V.create = () => {
-  const ads = F.kind==='meta', A=F.ad, cap=A.spots.includes('caption');
+  const ads = F.kind==='meta', A=F.ad, cap=A.spots.some(x=>x!=='cta');
   const need = cap ? '<span style="color:var(--bad)">*</span>' : '<span class="muted" style="font-weight:400">(ไม่บังคับ · เว้นว่าง = Meta เติมให้)</span>';
   return `
   ${LAST.length? resultCard() : ''}
@@ -969,7 +970,7 @@ V.create = () => {
 
   ${ads ? `
   <section class="card step" style="--ac:#e0963a">
-    <div class="st-h"><div class="st-n">2</div><div><h3>วางลิงก์ตรงไหนในแอด?</h3><p class="hint">เลือกได้ทั้งสองที่ ระบบสร้างลิงก์แยกให้ จะได้รู้ว่าลูกค้ากดจากปุ่มหรือจาก Caption</p></div></div>
+    <div class="st-h"><div class="st-n">2</div><div><h3>วางลิงก์ตรงไหนในแอด?</h3><p class="hint">เลือกได้หลายที่ ระบบสร้างลิงก์แยกให้ จะได้รู้ว่าลูกค้ากดจากปุ่ม Caption หรือคอมเมนต์</p></div></div>
     ${msel('spot', AD_SPOTS.map(o=>[o.k,o.t,o.k==='cta'?'click':'doc',o.d]), A.spots, 'togSpot', 'เลือกตำแหน่งในแอด')}
   </section>
   <section class="card step" style="--ac:#d9657f">
@@ -1035,7 +1036,7 @@ function adUtm(spot, cr, lf){
 function draftErr(){
   if(F.kind==='meta'){
     if(!F.ad.spots.length) return 'เลือกว่าจะวางลิงก์ที่ปุ่ม CTA หรือ Caption';
-    if(F.ad.spots.includes('caption') && adLeaves().some(x=>!x.camp||!x.cr)) return 'ลิงก์ใน Caption ต้องใส่ชื่อแคมเปญ และครีเอทีฟให้ครบทุกชุด';
+    if(F.ad.spots.some(x=>x!=='cta') && adLeaves().some(x=>!x.camp||!x.cr)) return 'ลิงก์ใน Caption / คอมเมนต์ ต้องใส่ชื่อแคมเปญ และครีเอทีฟให้ครบทุกชุด';
     return '';
   }
   return F.places.length||F.other.trim() ? '' : 'เลือกตำแหน่งที่วางลิงก์อย่างน้อย 1 ที่';
@@ -1045,7 +1046,7 @@ function draftLinks(){
   if(F.kind==='meta'){
     const out=[], leaves=adLeaves();
     F.ad.spots.forEach(sp=>{ leaves.forEach(lf=>{
-      const lab = sp==='cta'?'ปุ่ม CTA':'Caption', nm=lf.cr?shortN(lf.cr):(leaves.length>1?'ครีเอทีฟ '+lf.no+(lf.set?' · '+shortN(lf.set):''):(lf.set||lf.camp?shortN(lf.set||lf.camp):'ทุกแอด'));
+      const lab = SPOT_LAB[sp]||sp, nm=lf.cr?shortN(lf.cr):(leaves.length>1?'ครีเอทีฟ '+lf.no+(lf.set?' · '+shortN(lf.set):''):(lf.set||lf.camp?shortN(lf.set||lf.camp):'ทุกแอด'));
       out.push({source:'meta', spot:sp, place:lab, name:lab+' · '+nm, utm:adUtm(sp,lf.cr,lf)}); }); });
     return out;
   }
@@ -1055,7 +1056,7 @@ function draftLinks(){
 function updPreview(){
   const d=draftLinks(), err=draftErr(), n=$('cnt'), pv=$('pv');
   const lv=F.kind==='meta'?adLeaves():[], cn0=new Set(lv.map(x=>x.camp).filter(Boolean)).size, cn=Math.max(cn0,F.kind==='meta'?F.ad.camps.length:0), sn=F.kind==='meta'?F.ad.camps.reduce((a,c)=>a+c.sets.length,0):0, kn=lv.length;
-  if(n) n.innerHTML = d.length ? `จะได้ <b>${d.length}</b> ลิงก์${F.kind==='meta'&&(cn||sn||kn)?` <span class="muted">(${[cn&&cn+' แคมเปญ',sn&&sn+' ชุดโฆษณา',kn&&kn+' ครีเอทีฟ'].filter(Boolean).join(' · ')}${F.ad.spots.length>1?' × 2 ตำแหน่ง':''})</span>`:''}` : `<span style="color:var(--warn)">${I('pin','s')} ${err}</span>`;
+  if(n) n.innerHTML = d.length ? `จะได้ <b>${d.length}</b> ลิงก์${F.kind==='meta'&&(cn||sn||kn)?` <span class="muted">(${[cn&&cn+' แคมเปญ',sn&&sn+' ชุดโฆษณา',kn&&kn+' ครีเอทีฟ'].filter(Boolean).join(' · ')}${F.ad.spots.length>1?' × '+F.ad.spots.length+' ตำแหน่ง':''})</span>`:''}` : `<span style="color:var(--warn)">${I('pin','s')} ${err}</span>`;
   const dq=d.filter(x=>x.spot==='cta');
   if(pv) pv.innerHTML = (dq.length?'':`<p class="muted">${I('check','s')} ลิงก์ที่ได้จะเป็นลิงก์สั้น เช่น ${esc(baseUrl())}line/?ab12cd ไม่มีพารามิเตอร์ต่อท้าย ระบบรู้ที่มาจากรหัสลิงก์เอง</p>`) + dq.map(x=>{ const q=ctaParams({utm:x.utm}); return `<div style="margin-bottom:10px"><div class="row" style="gap:8px;margin-bottom:4px">${ico(x.source,'sm')}<b style="font-size:13px">${esc(x.name)}</b>${x.spot==='caption'?'<span class="chip n">ใช้ลิงก์เต็มหลังสร้าง</span>':''}</div>
       <div class="row" style="align-items:center;flex-wrap:nowrap"><div class="code" style="flex:1">${hiDyn(q)}</div>${copyBtn(q,'คัดลอก','sm pri')}</div></div>`; }).join('')
@@ -1073,16 +1074,19 @@ async function createLinks(){
 }
 /* สรุปสำหรับวางใน Meta Ads Manager */
 const META_FIELD = {utm_source:'ที่มาของแคมเปญ',utm_medium:'สื่อในแคมเปญ',utm_campaign:'ชื่อแคมเปญ',utm_content:'เนื้อหาแคมเปญ'};
-const isCaption = l => (l.utm||{}).link_spot==='caption' || l.spot==='caption';
+const SPOT_LAB={cta:'ปุ่ม CTA',caption:'Caption',comment:'คอมเมนต์'};
+const spotOf = l => (l.utm||{}).link_spot || l.spot || 'cta';
+// ลิงก์ที่ระบุแอดเอง (Caption / คอมเมนต์): Meta ไม่เติมค่าให้
+const isCaption = l => isAd(l) && ['caption','comment'].includes(spotOf(l));
 function adInfo(u){ return [['mega','แคมเปญ',u.utm_campaign],['users','ชุดโฆษณา',u.utm_term],['star','ครีเอทีฟ',u.utm_content]]
   .map(([ic,t,v])=>`<div>${I(ic,'s')}<span class="muted" style="flex:none">${t}:</span><span class="ell">${v?(/\{\{/.test(v)?'<span class="muted">Meta เติมให้อัตโนมัติ</span>':esc(v)):'—'}</span></div>`).join(''); }
 function metaPanel(l){
   const base=baseLink(l), u=l.utm||{}, q=isCaption(l)?utmString(u):ctaParams(l), full=isCaption(l)?base:base+'&'+q;
   if(isCaption(l)) return `
   <div class="mp">
-    <div class="mp-h">${I('doc','s')} ลิงก์สำหรับ Caption แอด <span class="muted">· วางในข้อความหลักของแอด</span></div>
+    <div class="mp-h">${I(spotOf(l)==='comment'?'msg':'doc','s')} ลิงก์สำหรับ${SPOT_LAB[spotOf(l)]}แอด <span class="muted">· วางใน${spotOf(l)==='comment'?'คอมเมนต์ใต้โพสต์แอด':'ข้อความหลักของแอด'}</span></div>
     <div class="cc-src" style="border:0;padding:0 0 10px">${adInfo(u)}</div>
-    <div class="mp-f"><div><b>ลิงก์สำหรับวางใน Caption</b><div class="code">${esc(full)}</div></div>${copyBtn(full,'คัดลอก','sm pri')}</div>
+    <div class="mp-f"><div><b>ลิงก์สำหรับวางใน${SPOT_LAB[spotOf(l)]}</b><div class="code">${esc(full)}</div></div>${copyBtn(full,'คัดลอก','sm pri')}</div>
     <p class="muted">ลิงก์นี้ผูกกับแอดตัวนี้แล้ว ใช้ได้กับแอดนี้ตัวเดียว ถ้าจะใช้กับแอดอื่น ให้สร้างลิงก์ใหม่</p>
   </div>`;
   const rows = [...new URLSearchParams(q.replace(/\{\{/g,'%7B%7B').replace(/\}\}/g,'%7D%7D'))].filter(([k])=>k!=='link_spot');
@@ -1115,11 +1119,11 @@ function adResult(){
   let n=0;
   return `<div class="rs ${SHOWP?'showp':''}">
     <div class="rs-bar">${hasCta?`<button class="btn sm" id="pBtn" onclick="togP()">${I(SHOWP?'x':'chev','s')}${SHOWP?'ซ่อนพารามิเตอร์ URL ทั้งหมด':'แสดงพารามิเตอร์ URL ทั้งหมด'}</button>`:''}${copyBtn(allTxt,'คัดลอกทั้งหมด','sm')}
-      <span class="muted" style="margin-left:auto">ปุ่ม CTA: วางลิงก์ในช่อง <b>URL เว็บไซต์</b> และพารามิเตอร์ในช่อง <b>พารามิเตอร์ URL</b> · Caption: วางลิงก์ในข้อความแอด</span></div>
+      <span class="muted" style="margin-left:auto">ปุ่ม CTA: วางลิงก์ในช่อง <b>URL เว็บไซต์</b> และพารามิเตอร์ในช่อง <b>พารามิเตอร์ URL</b> · Caption / คอมเมนต์: วางลิงก์ในข้อความหรือคอมเมนต์ของแอด</span></div>
     ${[...g].map(([c,sets])=>`<div class="rs-c"><div class="rs-h"><span class="at-t" style="--lc:#e0963a">CAMPAIGN</span><b>${nm(c)}</b></div>
       ${[...sets].map(([st,ls])=>`<div class="rs-s"><div class="rs-h"><span class="at-t" style="--lc:#2f9e6e">AD SET</span><b>${nm(st)}</b></div>
         ${ls.map(l=>{ n++; const u=l.utm||{}, cap=isCaption(l), url=baseLink(l), q=ctaParams(l); return `<div class="rs-r">
-          <div class="rs-m"><span class="at-t" style="--lc:#7c5cf0">ครีเอทีฟ</span><span class="rs-n ell">${nm(u.utm_content)}</span><span class="chip ${cap?'n':''}">${cap?'Caption':'ปุ่ม CTA'}</span></div>
+          <div class="rs-m"><span class="at-t" style="--lc:#7c5cf0">ครีเอทีฟ</span><span class="rs-n ell">${nm(u.utm_content)}</span><span class="chip ${cap?'n':''}">${SPOT_LAB[spotOf(l)]}</span></div>
           <div class="rs-u"><code class="ell">${esc(url)}</code>${copyBtn(url,'คัดลอกลิงก์','sm pri')}${cap?'':`<button class="btn sm ic" title="วิธีใส่ใน Meta ทีละช่อง" onclick="showMeta('${l.code}')">${I('mega','s')}</button>`}</div>
           ${cap?'':`<div class="rs-p"><div class="code">${hiDyn(q)}</div>${copyBtn(q,'คัดลอกพารามิเตอร์','sm')}</div>`}
         </div>`; }).join('')}</div>`).join('')}</div>`).join('')}
@@ -1153,11 +1157,11 @@ V.links = () => {
       <thead><tr><th>ชื่อลิงก์ ${tip('ชื่อที่ตั้งไว้ตอนสร้างลิงก์ พร้อมช่องทาง ตำแหน่งที่วาง และรหัสลิงก์ (#...)','l dn')}</th><th>ติดตาม ${tip('ระบบรู้อะไรจากลิงก์นี้บ้าง เช่น แอดที่ Meta เติมชื่อแคมเปญ/ชุด/ครีเอทีฟให้เอง หรือชื่อแคมเปญที่ตั้งเอง','l dn')}</th><th class="r">คลิก ${tip('จำนวนครั้งที่มีคนกดลิงก์ นับทุกครั้งที่กด แม้คนเดิมกดซ้ำ','r dn')}</th><th class="r">คนเข้า LINE ${tip('คนที่กดลิงก์แล้วไปถึง LINE จริง และระบบรู้ว่าเป็นบัญชี LINE คนไหน (ไม่นับคนที่กดแล้วปิดไปก่อน)','r dn')}</th><th class="r">% เข้า LINE ${tip('คนเข้า LINE ÷ คลิก เช่น 41% = ทุก 100 คลิก มี 41 คนไปถึง LINE','r dn')}</th><th></th></tr></thead>
       <tbody>${rows.map(l=>{const v=S.byLink[l.code]||{clicks:0,cust:0}, u=l.utm||{}; return `<tr>
         <td><div class="src">${ico(l.source)}<div style="min-width:0"><div class="ell" style="max-width:min(280px,22vw)">${esc(l.name)}</div><div class="muted">${ACC==='all'?esc((accById(accOfLink(l))||{}).name||'')+' · ':''}${srcOf(l.source).name}${l.place?' · '+esc(l.place):''} · #${l.code}</div></div></div></td>
-        <td style="max-width:240px"><div class="muted ell" title="${esc(utmString(u))}">${isAd(l)?(isCaption(l)?'<span class="chip n">Caption · ระบุแอดแล้ว</span>':'<span class="chip">ปุ่ม CTA · Meta เติมให้</span>'):`<span class="chip n">${esc(u.utm_medium||'')}</span> ${esc(u.utm_campaign||'')}`}</div></td>
+        <td style="max-width:240px"><div class="muted ell" title="${esc(utmString(u))}">${isAd(l)?(isCaption(l)?'<span class="chip n">'+SPOT_LAB[spotOf(l)]+' · ระบุแอดแล้ว</span>':'<span class="chip">ปุ่ม CTA · Meta เติมให้</span>'):`<span class="chip n">${esc(u.utm_medium||'')}</span> ${esc(u.utm_campaign||'')}`}</div></td>
         <td class="r">${fmt(v.clicks)}</td>
         <td class="r big">${fmt(v.cust)}</td>
         <td class="r">${pct(v.cust,v.clicks)}</td>
-        <td class="r" style="white-space:nowrap">${isAd(l)?`<button class="btn sm pri" onclick="showMeta('${l.code}')">${I('mega','s')}<span class="bt">${isCaption(l)?'ลิงก์ Caption':'ใส่ใน Meta'}</span></button>`:copyBtn(fullLink(l))+` <button class="btn sm" onclick="showQR('${l.code}')">${I('qr','s')}<span class="bt">QR</span></button>`} <button class="btn sm ic" onclick="editLink('${l.code}')" title="แก้ไข">${I('pen','s')}</button> <button class="btn sm ic dan" onclick="delLink('${l.code}')" title="ลบ">${I('trash','s')}</button></td>
+        <td class="r" style="white-space:nowrap">${isAd(l)?`<button class="btn sm pri" onclick="showMeta('${l.code}')">${I('mega','s')}<span class="bt">${isCaption(l)?'ลิงก์'+SPOT_LAB[spotOf(l)]:'ใส่ใน Meta'}</span></button>`:copyBtn(fullLink(l))+` <button class="btn sm" onclick="showQR('${l.code}')">${I('qr','s')}<span class="bt">QR</span></button>`} <button class="btn sm ic" onclick="editLink('${l.code}')" title="แก้ไข">${I('pen','s')}</button> <button class="btn sm ic dan" onclick="delLink('${l.code}')" title="ลบ">${I('trash','s')}</button></td>
       </tr>`}).join('') || `<tr><td colspan="6" class="empty">${I('link')}<br>ยังไม่มีลิงก์<br><br><button class="btn pri" onclick="go('create')">${I('plus','s')}สร้างลิงก์แรก</button></td></tr>`}</tbody>
     </table></div>
   </section>`;
@@ -1217,7 +1221,7 @@ function delLink(code){
     <dl class="kv mt" style="grid-template-columns:120px minmax(0,1fr);font-size:13px">
       ${kv('บัญชี LINE', acc?acc.name+' · '+acc.oa:'')}
       ${kv('สร้างเมื่อ', l.created?new Date(l.created).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'}):'')}
-      ${isAd(l)?kv('วางไว้', isCaption(l)?'Caption ของแอด':'ปุ่ม CTA ของแอด')+kv('แคมเปญ',dyn(u.utm_campaign))+kv('ชุดโฆษณา',dyn(u.utm_term))+kv('ครีเอทีฟ',dyn(u.utm_content)):kv('แคมเปญ',u.utm_campaign)}
+      ${isAd(l)?kv('วางไว้', isCaption(l)?SPOT_LAB[spotOf(l)]+'ของแอด':'ปุ่ม CTA ของแอด')+kv('แคมเปญ',dyn(u.utm_campaign))+kv('ชุดโฆษณา',dyn(u.utm_term))+kv('ครีเอทีฟ',dyn(u.utm_content)):kv('แคมเปญ',u.utm_campaign)}
     </dl>
     <div class="code mt" style="font-size:12px">${hiDyn(fullLink(l))}</div></div>
     <div class="row mt" style="justify-content:space-between">
