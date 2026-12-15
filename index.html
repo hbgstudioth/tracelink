@@ -187,6 +187,13 @@ a{color:inherit;text-decoration:none}
 .tbl tbody tr{transition:background .2s}
 .tbl tbody tr:hover{background:var(--sf)}
 .tbl tr:last-child td{border-bottom:0}
+.tbl tr.bh td{background:#fff8f0;cursor:pointer;border-bottom:1px solid var(--line)}
+.tbl tr.bh:hover td{background:#ffefdc}
+.bh-t{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}.bh-t b{max-width:min(420px,32vw);font-weight:600}
+.bh-c{transition:transform .2s;color:var(--mut)}.bh-c.o{transform:rotate(90deg)}
+.tbl tr.bt-r td:first-child{padding-left:34px;box-shadow:inset 3px 0 0 #e0963a55}
+[data-theme=dark] .tbl tr.bh td{background:#33261a}
+
 .tbl .r{text-align:right}
 .big{font-size:17px;font-weight:600}
 
@@ -713,11 +720,11 @@ function seedDemo(){
   const mk=(source,name,place,camp,age)=>({code:rc(),name,place,source,dest:'friend',msg:'',created:now-age*DAY,utm:makeUtm(source,place,camp)});
   const links=[
     mk('meta','ปุ่ม CTA · ทุกแอด','ปุ่ม CTA',''  ,45),
-    mk('instagram','Bio IG','Bio IG','always_on',60),
+    mk('instagram','Bio IG','Bio IG','always_on',61),
     mk('instagram','Story รีวิวคนไข้','Story','รีวิวจมูก_ธค',9),
-    mk('facebook','Bio เพจ','Bio เพจ','always_on',60),
+    mk('facebook','Bio เพจ','Bio เพจ','always_on',58),
     mk('facebook','โพสต์โปรจมูก','โพสต์','โปรจมูก_ธค',12),
-    mk('website','ปุ่มลอยทุกหน้า','ปุ่มลอยทุกหน้า','always_on',60),
+    mk('website','ปุ่มลอยทุกหน้า','ปุ่มลอยทุกหน้า','always_on',55),
     mk('website','หน้าโปร Flash Sale','หน้าโปรโมชัน','flash_sale_rhino',14),
     {code:rc(),name:'Caption · VDO(กัน) - PRO',place:'Caption',source:'meta',dest:'friend',msg:'',created:now-10*DAY,
      utm:{utm_source:'meta',utm_medium:'paid',link_spot:'caption',utm_campaign:'[NN][จมูก🔵] - TOF - EGM.MSG(B) - ABO - 131126 - ADV+',utm_term:'[NN][จมูก🔵] - BROAD - B25 - 44 - 131126',utm_content:'[NN][จมูก🔵] VDO(กัน) - PRO - id.122198609114828544 - 041226'}}];
@@ -725,7 +732,7 @@ function seedDemo(){
   { const C='[OFL][ดึงหน้า] - TOF - EGM.MSG(B) - ABO - 081226', T=[
       ['[OFL][ดึงหน้า] - BROAD - F25 - 45 - 081226',['[OFL][ดึงหน้า] VDO(หมอเอ) - PRO - id.122198609114829001 - 081226','[OFL][ดึงหน้า] IMG(BA คุณมิ้น) - REVIEW - id.122198609114829002 - 081226','[OFL][ดึงหน้า] CRS(โปรปีใหม่) - PRO - id.122198609114829003 - 091226']],
       ['[OFL][ดึงหน้า] - INT.ความงาม - F30 - 50 - 081226',['[OFL][ดึงหน้า] VDO(หมอเอ) - PRO - id.122198609114829001 - 081226','[OFL][ดึงหน้า] VDO(รีวิว 7 วัน) - REVIEW - id.122198609114829004 - 101226']]];
-    T.forEach(([st,crs],si)=>crs.forEach((c,ci)=>['caption','comment'].forEach(sp=>links.push({code:rc(),name:(sp==='caption'?'Caption':'คอมเมนต์')+' · '+c.split(' - ')[0].replace(/^\[[^\]]*\]\[[^\]]*\]\s*/,''),place:sp==='caption'?'Caption':'คอมเมนต์',source:'meta',dest:'friend',msg:'',spot:sp,created:now-(7-si)*DAY,
+    T.forEach(([st,crs],si)=>crs.forEach((c,ci)=>['caption','comment'].forEach(sp=>links.push({code:rc(),name:(sp==='caption'?'Caption':'คอมเมนต์')+' · '+c.split(' - ')[0].replace(/^\[[^\]]*\]\[[^\]]*\]\s*/,''),place:sp==='caption'?'Caption':'คอมเมนต์',source:'meta',dest:'friend',msg:'',spot:sp,created:now-7*DAY,
       utm:{utm_source:'meta',utm_medium:'paid',link_spot:sp,utm_campaign:C,utm_term:st,utm_content:c}})))); }
   // ตั้งชื่อตามรูปแบบที่ใช้จริง: [แบรนด์][บริการ] - ช่วงฟันเนล - วัตถุประสงค์ - ABO/CBO - วันที่
   const cr=(tag,kind,note,type,id,d)=>`${tag} ${kind}(${note}) - ${type} - id.${id} - ${d}`;
@@ -1076,7 +1083,7 @@ async function createLinks(){
   const d=draftLinks();
   if(!d.length){ const i=document.querySelector('.step input.inp'); if(i){ i.focus(); i.scrollIntoView({block:'center',behavior:'smooth'}); i.style.boxShadow='inset 0 0 0 1.5px var(--bad),0 0 0 4px var(--bad-s)'; } toast(draftErr()||'ใส่ข้อมูลให้ครบก่อน'); return; }
   const btn=$('mkBtn'); btn.disabled=true; btn.innerHTML='กำลังสร้าง...';
-  const arr = d.map(x=>({code:newCode(),dest:'friend',msg:'',created:Date.now(),...x}));
+  const ts=Date.now(); const arr = d.map(x=>({code:newCode(),dest:'friend',msg:'',created:ts,...x}));
   const fa=formAcc().id; arr.forEach(l=>l.acc=fa);
   try{ await Store.addLinks(arr); LAST=arr; F=freshForm(); render(); window.scrollTo({top:0,behavior:'smooth'}); toast('สร้างลิงก์เรียบร้อย'); }
   catch(e){ toast('สร้างไม่สำเร็จ: '+e.message); btn.disabled=false; btn.innerHTML=I('wand','s')+'สร้างลิงก์'; }
@@ -1165,17 +1172,34 @@ V.links = () => {
       <div class="seg"><button class="${!LS?'on':''}" onclick="LS='';render()">ทุกช่องทาง</button>${used.map(k=>`<button class="${LS===k?'on':''}" onclick="LS='${k}';render()">${srcOf(k).name}</button>`).join('')}</div></div>
     <div class="tbl-wrap mt"><table class="tbl lt">
       <thead><tr><th>ชื่อลิงก์ ${tip('ชื่อที่ตั้งไว้ตอนสร้างลิงก์ พร้อมช่องทาง ตำแหน่งที่วาง และรหัสลิงก์ (#...)','l dn')}</th><th>ติดตาม ${tip('ระบบรู้อะไรจากลิงก์นี้บ้าง เช่น แอดที่ Meta เติมชื่อแคมเปญ/ชุด/ครีเอทีฟให้เอง หรือชื่อแคมเปญที่ตั้งเอง','l dn')}</th><th class="r">คลิก ${tip('จำนวนครั้งที่มีคนกดลิงก์ นับทุกครั้งที่กด แม้คนเดิมกดซ้ำ','r dn')}</th><th class="r">คนเข้า LINE ${tip('คนที่กดลิงก์แล้วไปถึง LINE จริง และระบบรู้ว่าเป็นบัญชี LINE คนไหน (ไม่นับคนที่กดแล้วปิดไปก่อน)','r dn')}</th><th class="r">% เข้า LINE ${tip('คนเข้า LINE ÷ คลิก เช่น 41% = ทุก 100 คลิก มี 41 คนไปถึง LINE','r dn')}</th><th></th></tr></thead>
-      <tbody>${rows.map(l=>{const v=S.byLink[l.code]||{clicks:0,cust:0}, u=l.utm||{}; return `<tr>
-        <td><div class="src">${ico(l.source)}<div style="min-width:0"><div class="ell" style="max-width:min(280px,22vw)">${esc(l.name)}</div><div class="muted">${ACC==='all'?esc((accById(accOfLink(l))||{}).name||'')+' · ':''}${srcOf(l.source).name}${l.place?' · '+esc(l.place):''} · #${l.code}</div></div></div></td>
+      <tbody>${linkGroups(rows).map(([k,ls])=>{ const one=ls.length===1; return (one?'':grpHead(k,ls,S))+ls.map(l=>linkRow(l,S,one?'':k)).join(''); }).join('') || `<tr><td colspan="6" class="empty">${I('link')}<br>ยังไม่มีลิงก์<br><br><button class="btn pri" onclick="go('create')">${I('plus','s')}สร้างลิงก์แรก</button></td></tr>`}</tbody>
+    </table></div>
+  </section>`;
+};
+
+/* ลิงก์ทั้งหมด: จัดเป็นชุดตามที่สร้างพร้อมกัน (สร้างครั้งเดียวกัน = ชุดเดียวกัน) */
+let LCLOSE=new Set();
+function linkGroups(rows){ const m=new Map(); rows.forEach(l=>{ const k=String(l.batch||l.created||l.code); if(!m.has(k)) m.set(k,[]); m.get(k).push(l); }); return [...m]; }
+function togGrp(k){ LCLOSE.has(k)?LCLOSE.delete(k):LCLOSE.add(k); render(true); }
+function grpHead(k,ls,S){
+  const st=v=>v&&!String(v).includes('{{'), ad=ls.every(isAd);
+  const camps=[...new Set(ls.map(l=>(l.utm||{}).utm_campaign).filter(st))], sets=new Set(ls.map(l=>(l.utm||{}).utm_term).filter(st)), crs=new Set(ls.map(l=>(l.utm||{}).utm_content).filter(st));
+  const spots=[...new Set(ls.filter(isAd).map(spotOf))];
+  const title=ad?(camps.length?shortN(camps[0])+(camps.length>1?` และอีก ${camps.length-1} แคมเปญ`:''):'แอด Meta · ปุ่ม CTA'):(ls[0].name||'ลิงก์');
+  const v=ls.reduce((a,l)=>{const x=S.byLink[l.code]||{clicks:0,cust:0}; a.c+=x.clicks; a.u+=x.cust; return a;},{c:0,u:0}), open=!LCLOSE.has(k);
+  const dt=ls[0].created?new Date(ls[0].created).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'}):'';
+  const meta=[ad&&sets.size?`<span class="at-t" style="--lc:#2f9e6e">${sets.size} ชุดโฆษณา</span>`:'', ad&&crs.size?`<span class="at-t" style="--lc:#7c5cf0">${crs.size} ครีเอทีฟ</span>`:'', ...spots.map(p=>spChip(p))].join('');
+  return `<tr class="bh" onclick="togGrp('${k}')"><td colspan="2"><div class="bh-t"><svg class="vi s bh-c ${open?'o':''}" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>${ad?'<span class="at-t" style="--lc:#e0963a">CAMPAIGN</span>':''}<b class="ell" title="${esc(camps.join(' / ')||title)}">${esc(title)}</b>${meta}<span class="muted">${ls.length} ลิงก์ · สร้าง ${dt}</span></div></td>
+    <td class="r">${fmt(v.c)}</td><td class="r big">${fmt(v.u)}</td><td class="r">${pct(v.u,v.c)}</td><td class="r muted" style="font-size:12.5px">${open?'ซ่อน':'ดูทั้งหมด'}</td></tr>`;
+}
+function linkRow(l,S,g){ const v=S.byLink[l.code]||{clicks:0,cust:0}, u=l.utm||{}; return `<tr class="${g?'bt-r':''}" ${g&&LCLOSE.has(g)?'hidden':''}>
+        <td><div class="src">${ico(l.source)}<div style="min-width:0"><div class="ell" style="max-width:min(280px,22vw)">${esc(l.name)}</div><div class="muted ell" style="max-width:min(320px,24vw)">${ACC==='all'?esc((accById(accOfLink(l))||{}).name||'')+' · ':''}${g&&isAd(l)&&u.utm_term&&!String(u.utm_term).includes('{{')?'ชุดโฆษณา '+esc(shortN(u.utm_term)):srcOf(l.source).name}${l.place?' · '+esc(l.place):''} · #${l.code}</div></div></div></td>
         <td style="max-width:240px"><div class="muted ell" title="${esc(utmString(u))}">${isAd(l)?(isCaption(l)?spChip(spotOf(l),SPOT_LAB[spotOf(l)]+' · ระบุแอดแล้ว'):spChip('cta','ปุ่ม CTA · Meta เติมให้')):`<span class="chip n">${esc(u.utm_medium||'')}</span> ${esc(u.utm_campaign||'')}`}</div></td>
         <td class="r">${fmt(v.clicks)}</td>
         <td class="r big">${fmt(v.cust)}</td>
         <td class="r">${pct(v.cust,v.clicks)}</td>
         <td class="r" style="white-space:nowrap">${isAd(l)?`<button class="btn sm pri" onclick="showMeta('${l.code}')">${I('mega','s')}<span class="bt">${isCaption(l)?'ลิงก์'+SPOT_LAB[spotOf(l)]:'ใส่ใน Meta'}</span></button>`:copyBtn(fullLink(l))+` <button class="btn sm" onclick="showQR('${l.code}')">${I('qr','s')}<span class="bt">QR</span></button>`} <button class="btn sm ic" onclick="editLink('${l.code}')" title="แก้ไข">${I('pen','s')}</button> <button class="btn sm ic dan" onclick="delLink('${l.code}')" title="ลบ">${I('trash','s')}</button></td>
-      </tr>`}).join('') || `<tr><td colspan="6" class="empty">${I('link')}<br>ยังไม่มีลิงก์<br><br><button class="btn pri" onclick="go('create')">${I('plus','s')}สร้างลิงก์แรก</button></td></tr>`}</tbody>
-    </table></div>
-  </section>`;
-};
+      </tr>`; }
 /* แก้ไขลิงก์ที่สร้างแล้ว: รหัสลิงก์เดิม ลิงก์ที่แจกไปแล้วยังใช้ได้ */
 function editLink(code){
   const l=linkBy(code), u=l.utm||{}, ad=isAd(l), cap=isCaption(l), places=(PLACES[l.source]||[]).map(p=>p[0]);
