@@ -718,7 +718,7 @@ V.create = () => {
     <span class="muted" id="cnt"></span>
     <button class="btn pri lg" id="mkBtn" onclick="createLinks()">${I('wand','s')}สร้างลิงก์</button>
   </div>
-  <details class="adv mt"><summary>${I('chev','s')}ดู UTM ที่ระบบสร้างให้</summary><div id="pv" class="mt"></div></details></section>
+  <details class="adv mt" ${ads?'open':''}><summary>${I('chev','s')}${ads?'พารามิเตอร์ URL สำหรับแอด (คัดลอกไปวางได้เลย)':'ดู UTM ที่ระบบสร้างให้'}</summary><div id="pv" class="mt"></div></details></section>
   </div>`;
 };
 function addPlace(t){ const i=F.places.findIndex(p=>!p.trim()); if(i>=0) F.places[i]=t; else F.places.push(t); render(); }
@@ -730,7 +730,8 @@ function updPreview(){
   const d=draftLinks(), b=$('mkBtn'), n=$('cnt'), pv=$('pv');
   if(b) b.disabled=!d.length;
   if(n) n.innerHTML = d.length ? `จะได้ <b>${d.length}</b> ลิงก์` : 'ใส่ตำแหน่งที่วางอย่างน้อย 1 ที่';
-  if(pv) pv.innerHTML = d.map(x=>`<div class="row" style="align-items:flex-start;flex-wrap:nowrap;margin-bottom:8px">${ico(x.source,'sm')}<div class="code" style="flex:1">${hiDyn(utmString(x.utm))}</div></div>`).join('') || '<span class="muted">ยังไม่มี</span>';
+  if(pv) pv.innerHTML = d.map(x=>{ const q=utmString(x.utm); return `<div class="row" style="align-items:center;flex-wrap:nowrap;margin-bottom:8px">${ico(x.source,'sm')}<div class="code" style="flex:1">${hiDyn(q)}</div>${copyBtn(q,'คัดลอก','sm pri')}</div>`; }).join('')
+    + (F.kind==='meta' && d.length ? `<p class="muted" style="margin-top:4px">วางในช่อง <b>พารามิเตอร์ URL</b> ของแอดได้เลย ส่วนช่อง URL เว็บไซต์ จะได้หลังกดสร้างลิงก์</p>` : '') || '<span class="muted">ยังไม่มี</span>';
 }
 function newCode(){ let c; do{ c=Math.random().toString(36).slice(2,8); }while(!/^[a-z0-9]{6}$/.test(c)||linkBy(c)); return c; }
 async function createLinks(){
