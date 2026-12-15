@@ -428,6 +428,49 @@ body.sb-min .sb{overflow:visible}
 .mp-in{position:absolute;right:0;top:6px;width:min(200px,36%);background:var(--bg);border-radius:18px;box-shadow:var(--sh);padding:8px 8px 4px;z-index:2}
 .mp-in small{display:block;font-size:11px;color:var(--mut);padding:0 4px 2px}
 .mp-in .thm-map{max-height:none;display:block;overflow:hidden;border-radius:12px}
+
+/* แคมเปญ → ชุดโฆษณา → ครีเอทีฟ (หลายตัว) */
+.at{display:flex;flex-direction:column;gap:12px}
+.at-c{border-radius:20px;padding:14px;background:var(--sf);display:flex;flex-direction:column;gap:10px;animation:cIn .35s var(--e) both}
+.at-sets{display:flex;flex-direction:column;gap:10px;margin-left:16px;padding-left:16px;border-left:2px dashed color-mix(in srgb,#3f9a72 35%,transparent)}
+.at-s{border-radius:16px;padding:12px;background:var(--bg);display:flex;flex-direction:column;gap:8px;box-shadow:var(--sh);animation:cIn .35s var(--e) both}
+.at-crs{display:flex;flex-direction:column;gap:8px;margin-left:12px;padding-left:14px;border-left:2px dashed color-mix(in srgb,#7c6fd0 35%,transparent)}
+.at-h{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.at-r{display:flex;align-items:center;gap:8px}
+.at-i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--bg))}
+.at-i.sm{width:24px;height:24px}
+.at-add{align-self:flex-start;border:1.5px dashed var(--line);box-shadow:none;background:transparent}
+.at-add:hover{border-color:var(--vio);color:var(--vio)}
+
+/* dropdown multi-select */
+.dd{position:relative}
+.dd-b{display:flex;align-items:center;gap:8px;text-align:left;cursor:pointer;min-height:48px}
+.dd-v{display:flex;flex-wrap:wrap;gap:6px;flex:1}.dd-v .chip{display:inline-flex;align-items:center;gap:5px}
+.dd-b .muted{flex:1}
+.dd-c{transition:transform .25s var(--e);flex:none}.dd.open .dd-c{transform:rotate(180deg)}
+.dd-p{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:20;background:var(--bg);border-radius:18px;box-shadow:var(--sh2),0 0 0 1px var(--line);padding:6px;display:none;max-height:360px;overflow:auto}
+.dd.open .dd-p{display:block;animation:cIn .2s var(--e)}
+.dd-p>button{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border-radius:12px;text-align:left}
+.dd-p>button:hover{background:var(--sf)}
+.dd-p>button b{display:block;font-weight:500}.dd-p>button small{display:block;font-size:12px}
+.dd-k{width:20px;height:20px;border-radius:6px;box-shadow:inset 0 0 0 1.5px var(--line);display:grid;place-items:center;color:transparent;flex:none}
+.dd-p>button.on .dd-k{background:#6c4df6;box-shadow:none;color:#fff}
+.dd-i{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--sf);color:var(--vio);flex:none}
+.dd-f{display:flex;align-items:center;justify-content:space-between;padding:8px 6px 4px;border-top:1px solid var(--line);margin-top:4px}
+.card.step{overflow:visible}
+
+/* ไม่ให้กระพริบ: เปลี่ยนหน้าแบบเฟดนุ่มๆ ครั้งเดียว ไม่ทำให้ทั้งหน้าหายไปก่อน */
+.anim>*{animation:cInS .32s var(--e) both}
+.anim>*:nth-child(n){animation-delay:0s}
+@keyframes cInS{from{opacity:.35;transform:translateY(6px)}to{opacity:1;transform:none}}
+.cc,.at-c,.at-s{animation:none}
+.anim .cc{animation:cInS .32s var(--e) both}
+#app.v-in{animation:vIn .22s ease-out}
+@keyframes vIn{from{opacity:.6}to{opacity:1}}
+.sb nav a,.sb nav a .vi{transition:background-color .15s,color .15s}
+
+.card.step:has(.dd.open){z-index:30}
+.card.step{position:relative}
 </style>
 </head>
 <body>
@@ -701,9 +744,12 @@ const inR = t => t>=since();
 function baseUrl(){ if(CFG.SITE_URL) return CFG.SITE_URL.replace(/\/?$/,'/'); return location.href.split(/[?#]/)[0].replace(/[^/]*$/,''); }
 function baseLink(l){
   const a=accById(accOfLink(l))||accounts()[0];
-  return baseUrl()+'go.html?l='+l.code+'&a='+encodeURIComponent(a.id)+'&oa='+encodeURIComponent(String(a.oa||'').replace('@',''))+(a.liff?'&lf='+encodeURIComponent(a.liff):'');
+  // ลิงก์สั้น: .../line/?รหัส  บัญชีหลัก (ตรงกับ config.js) ไม่ต้องมีอะไรต่อท้าย
+  const main = cleanOA(a.oa)===cleanOA(CFG.LINE_OA_ID) && (a.liff||'')===(CFG.LIFF_ID||'');
+  return baseUrl()+'line/?'+l.code+(main?'':'&a='+encodeURIComponent(a.id)+'&oa='+encodeURIComponent(String(a.oa||'').replace('@',''))+(a.liff?'&lf='+encodeURIComponent(a.liff):''));
 }
-const fullLink = l => { const q=utmString(l.utm); return baseLink(l)+(q?'&'+q:''); };
+// ลิงก์ที่ตั้งชื่อเอง (โพสต์ เว็บ Caption) ไม่ต้องพก UTM ไว้ในลิงก์ ระบบรู้จากรหัสลิงก์อยู่แล้ว ส่วนปุ่ม CTA ต้องมีค่าที่ Meta เติม
+const fullLink = l => { if(!(isAd(l) && !isCaption(l))) return baseLink(l); const q=utmString(l.utm); return baseLink(l)+(q?'&'+q:''); };
 function qrData(text, cell=6){ try{ const q=qrcode(0,'M'); q.addData(text); q.make(); return q.createDataURL(cell,2);}catch(e){return '';} }
 function toast(m){ const t=$('toast'); t.innerHTML=I('check')+esc(m); t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),1900); }
 async function copyText(text, btn){
@@ -730,10 +776,10 @@ function closeModal(){ $('modal').classList.remove('on'); }
 $('modal').onclick = e => { if(e.target.id==='modal') closeModal(); };
 
 /* count-up */
-function countUp(){
+function countUp(anim=true){
   document.querySelectorAll('[data-count]').forEach(el=>{
     const to=+el.dataset.count, suf=el.dataset.suf||'', t0=performance.now(), d=700;
-    if(matchMedia('(prefers-reduced-motion:reduce)').matches||!to){ el.textContent=fmt(to)+suf; return; }
+    if(!anim||matchMedia('(prefers-reduced-motion:reduce)').matches||!to){ el.textContent=fmt(to)+suf; return; }
     const step=t=>{ const p=Math.min(1,(t-t0)/d), e=1-Math.pow(1-p,3); el.textContent=fmt(Math.round(to*e))+suf; if(p<1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   });
@@ -850,12 +896,28 @@ const AD_SPOTS = [
   {k:'cta',     t:'ปุ่ม CTA (URL เว็บไซต์ของแอด)', d:'Meta เติมชื่อแคมเปญ ชุดโฆษณา ครีเอทีฟ ให้เองอัตโนมัติ ไม่ต้องกรอก'},
   {k:'caption', t:'Caption (ข้อความหลักของแอด)',   d:'ลิงก์ใน Caption Meta ไม่เติมค่าให้ ต้องระบุแคมเปญ ชุดโฆษณา ครีเอทีฟ ด้านล่าง'}
 ];
-const freshForm = () => ({kind:'meta', camp:'', places:[], other:'', ad:{spots:['cta'], camp:'', set:'', crs:['']}});
+const freshForm = () => ({kind:'meta', camp:'', places:[], other:'', ad:{spots:['cta'], camps:[newCamp()]}});
+function newCamp(){ return {n:'', sets:[newSet()]}; }
+function newSet(){ return {n:'', crs:['']}; }
 let F = freshForm(), LAST=[], FACC=null;
 const formAcc = () => accById(FACC) || (ACC==='all'? accounts()[0] : curAcc());
 function setFAcc(id){ FACC=id; render(); }
-function setKind(k){ const ad=F.ad; F=freshForm(); F.kind=k; F.ad=ad; render(); }
+let LAST_ORG='facebook';
+function setMode(m){ if(m==='ads') setKind('meta'); else setKind(F.kind!=='meta'?F.kind:LAST_ORG); }
+function setKind(k){ if(k!=='meta') LAST_ORG=k; const ad=F.ad; F=freshForm(); F.kind=k; F.ad=ad; render(); }
 function togSpot(k){ const s=F.ad.spots; F.ad.spots = s.includes(k)? s.filter(x=>x!==k) : [...s,k]; render(); }
+/* ดรอปดาวน์เลือกได้หลายข้อ */
+let DD='';
+function msel(id, opts, sel, fn, ph){
+  const on=opts.filter(o=>sel.includes(o[0]));
+  return `<div class="dd ${DD===id?'open':''}" data-dd="${id}">
+    <button type="button" class="inp dd-b" onclick="ddTog('${id}')">${on.length?`<span class="dd-v">${on.map(o=>`<span class="chip">${I(o[2],'s')}${esc(o[1].replace(/\s*\(.*\)$/,''))}</span>`).join('')}</span>`:`<span class="muted">${ph}</span>`}<svg class="vi s dd-c" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="dd-p">${opts.map(o=>`<button type="button" class="${sel.includes(o[0])?'on':''}" onclick="${fn}(COPY.dd_${id}[${opts.indexOf(o)}])"><span class="dd-k">${I('check','s')}</span><span class="dd-i">${I(o[2],'s')}</span><span><b>${esc(o[1])}</b>${o[3]?`<small class="muted">${esc(o[3])}</small>`:''}</span></button>`).join('')}
+      <div class="dd-f"><span class="muted">เลือกได้หลายข้อ · ${on.length} ที่</span><button type="button" class="btn sm" onclick="ddTog('')">เสร็จ</button></div></div>
+  </div>${(COPY['dd_'+id]=opts.map(o=>o[0]),'')}`;
+}
+function ddTog(id){ DD = DD===id ? '' : id; document.querySelectorAll('.dd').forEach(d=>d.classList.toggle('open', d.dataset.dd===DD)); }
+document.addEventListener('click',e=>{ if(DD && !e.target.closest('.dd')) ddTog(''); });
 function togPlace(t){ F.places = F.places.includes(t)? F.places.filter(x=>x!==t) : [...F.places,t]; render(); }
 const known = key => [...new Set(DATA.clicks.filter(c=>isAd(linkBy(c.c))).map(c=>(c.u||{})[key]).filter(Boolean))].sort();
 V.create = () => {
@@ -867,26 +929,38 @@ V.create = () => {
   <section class="card step" style="--ac:#7c6fd0">
     <div class="st-h"><div class="st-n">1</div><div><h3>ลิงก์นี้จะเอาไปใช้ที่ไหน?</h3><p class="hint">ทุกลิงก์พาลูกค้าไปหน้าเพิ่มเพื่อน LINE ${esc(formAcc().oa)}</p></div></div>
     ${accounts().length>1?`<label class="lbl">สร้างให้บัญชี LINE ไหน?</label><div class="opt" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr));margin-bottom:16px">${accounts().map(a=>`<button class="${formAcc().id===a.id?'on':''}" onclick="setFAcc('${esc(a.id)}')"><b>${I('msg','s')} ${esc(a.name)}</b><span class="muted">${esc(a.oa)}</span></button>`).join('')}</div>`:''}
-    <div class="opt" style="grid-template-columns:repeat(2,minmax(0,1fr))">${KINDS.map(o=>`
-      <button class="${F.kind===o.k?'on':''}" onclick="setKind('${o.k}')"><b>${ico(o.k,'sm')} ${o.t}</b><span class="muted">${o.d}</span></button>`).join('')}</div>
+    <div class="opt">${[['ads','Ads','ยิงแอด (Ads)','แอด Facebook / Instagram ใส่ปุ่ม CTA หรือ Caption รู้แคมเปญ ชุดโฆษณา ครีเอทีฟ'],['org','click','Organic (ไม่ยิงแอด)','โพสต์ เพจ โปรไฟล์ Bio Story หรือปุ่ม LINE บนเว็บไซต์']].map(([k,ic,t,d])=>`
+      <button class="${(F.kind==='meta')===(k==='ads')?'on':''}" onclick="setMode('${k}')"><b>${k==='ads'?ico('meta','sm'):`<span class="at-i sm" style="--c:#3f9a72">${I('click','s')}</span>`} ${t}</b><span class="muted">${d}</span></button>`).join('')}</div>
+    ${F.kind!=='meta'?`<label class="lbl mt">ช่องทางไหน?</label><div class="seg">${['facebook','instagram','website'].map(k=>`<button class="${F.kind===k?'on':''}" onclick="setKind('${k}')">${ico(k,'sm')} ${srcOf(k).name}</button>`).join('')}</div>`:''}
   </section>
 
   ${ads ? `
   <section class="card step" style="--ac:#e0963a">
     <div class="st-h"><div class="st-n">2</div><div><h3>วางลิงก์ตรงไหนในแอด?</h3><p class="hint">เลือกได้ทั้งสองที่ ระบบสร้างลิงก์แยกให้ จะได้รู้ว่าลูกค้ากดจากปุ่มหรือจาก Caption</p></div></div>
-    <div class="opt">${AD_SPOTS.map(o=>`<button class="${A.spots.includes(o.k)?'on':''}" onclick="togSpot('${o.k}')"><b>${I(o.k==='cta'?'click':'doc','s')} ${o.t}</b><span class="muted">${o.d}</span></button>`).join('')}</div>
+    ${msel('spot', AD_SPOTS.map(o=>[o.k,o.t,o.k==='cta'?'click':'doc',o.d]), A.spots, 'togSpot', 'เลือกตำแหน่งในแอด')}
   </section>
   <section class="card step" style="--ac:#d9657f">
     <div class="st-h"><div class="st-n">3</div><div><h3>แอดตัวไหน?</h3><p class="hint">${cap?'ลิงก์ใน Caption ต้องระบุ แคมเปญ และครีเอทีฟ (ชุดโฆษณาไม่บังคับ) ครีเอทีฟละ 1 ลิงก์':'ถ้าใช้แค่ปุ่ม CTA เว้นว่างได้เลย Meta เติมให้เอง หรือจะระบุเองเพื่อให้ลิงก์นี้ใช้กับแอดตัวเดียวก็ได้'}</p></div></div>
-    <div class="ub">
-      <div class="k">${I('mega','s')} แคมเปญ ${need}</div>
-      <div class="f"><input class="inp" list="dlC" placeholder="เช่น [NN][จมูก🔵] - TOF - EGM.MSG(B) - ABO - 131126 - ADV+" value="${esc(A.camp)}" oninput="F.ad.camp=this.value;updPreview()"></div>
-      <div class="k">${I('users','s')} ชุดโฆษณา ${cap?'<span class="muted" style="font-weight:400">(ไม่บังคับ)</span>':need}</div>
-      <div class="f"><input class="inp" list="dlS" placeholder="เช่น [NN][จมูก🔵] - BROAD - B25 - 44 - 131126" value="${esc(A.set)}" oninput="F.ad.set=this.value;updPreview()"></div>
-      <div class="k">${I('star','s')} ครีเอทีฟ ${need}</div>
-      <div class="f">${A.crs.map((c,i)=>`<div class="row" style="flex-wrap:nowrap;margin-bottom:8px"><input class="inp" list="dlA" placeholder="เช่น [NN][จมูก🔵] VDO(กัน) - PRO - id.122198609114828544 - 041226" value="${esc(c)}" oninput="F.ad.crs[${i}]=this.value;updPreview()">${A.crs.length>1?`<button class="btn ic dan" onclick="F.ad.crs.splice(${i},1);render()">${I('x','s')}</button>`:''}</div>`).join('')}
-        <button class="btn sm" onclick="F.ad.crs.push('');render()">${I('plus','s')}เพิ่มครีเอทีฟ</button>
-        <div class="muted" style="margin-top:6px">คัดลอกชื่อจาก Ads Manager มาวางได้เลย หรือเลือกจากชื่อที่เคยมีในระบบ</div></div>
+    <div class="at">${A.camps.map((c,ci)=>`
+      <div class="at-c">
+        <div class="at-h"><span class="at-i" style="--c:#e0963a">${I('mega','s')}</span><b>แคมเปญ ${A.camps.length>1?ci+1:''}</b> ${need}
+          ${A.camps.length>1?`<button class="btn sm ic dan" style="margin-left:auto" title="ลบแคมเปญนี้" onclick="adDel(${ci})">${I('x','s')}</button>`:''}</div>
+        <input class="inp" list="dlC" placeholder="เช่น [NN][จมูก🔵] - TOF - EGM.MSG(B) - ABO - 131126 - ADV+" value="${esc(c.n)}" oninput="F.ad.camps[${ci}].n=this.value;updPreview()">
+        <div class="at-sets">${c.sets.map((st,si)=>`
+          <div class="at-s">
+            <div class="at-h"><span class="at-i" style="--c:#3f9a72">${I('users','s')}</span><b>ชุดโฆษณา ${c.sets.length>1?si+1:''}</b> ${cap?'<span class="muted" style="font-weight:400">(ไม่บังคับ)</span>':need}
+              ${c.sets.length>1?`<button class="btn sm ic dan" style="margin-left:auto" title="ลบชุดโฆษณานี้" onclick="adDel(${ci},${si})">${I('x','s')}</button>`:''}</div>
+            <input class="inp" list="dlS" placeholder="เช่น [NN][จมูก🔵] - BROAD - B25 - 44 - 131126" value="${esc(st.n)}" oninput="F.ad.camps[${ci}].sets[${si}].n=this.value;updPreview()">
+            <div class="at-crs">${st.crs.map((cr,ki)=>`
+              <div class="at-r"><span class="at-i sm" style="--c:#7c6fd0">${I('star','s')}</span>
+                <input class="inp" list="dlA" placeholder="ครีเอทีฟ เช่น [NN][จมูก🔵] VDO(กัน) - PRO - id.122198609114828544 - 041226" value="${esc(cr)}" oninput="F.ad.camps[${ci}].sets[${si}].crs[${ki}]=this.value;updPreview()">
+                ${st.crs.length>1?`<button class="btn sm ic dan" title="ลบครีเอทีฟ" onclick="adDel(${ci},${si},${ki})">${I('x','s')}</button>`:''}</div>`).join('')}
+              <button class="btn sm at-add" onclick="adAdd(${ci},${si})">${I('plus','s')}เพิ่มครีเอทีฟ</button></div>
+          </div>`).join('')}
+          <button class="btn sm at-add" onclick="adAdd(${ci})">${I('plus','s')}เพิ่มชุดโฆษณา</button></div>
+      </div>`).join('')}
+      <button class="btn at-add" onclick="adAdd()">${I('plus','s')}เพิ่มแคมเปญ</button>
+      <div class="muted">คัดลอกชื่อจาก Ads Manager มาวางได้เลย หรือเลือกจากชื่อที่เคยมีในระบบ · ครีเอทีฟละ 1 ลิงก์ ต่อ 1 ตำแหน่ง</div>
     </div>
     <datalist id="dlC">${known('utm_campaign').map(v=>`<option value="${esc(v)}">`).join('')}</datalist>
     <datalist id="dlS">${known('utm_term').map(v=>`<option value="${esc(v)}">`).join('')}</datalist>
@@ -894,7 +968,7 @@ V.create = () => {
   </section>` : `
   <section class="card step" style="--ac:#e0963a">
     <div class="st-h"><div class="st-n">2</div><div><h3>วางไว้ตรงไหนบ้าง?</h3><p class="hint">เลือกได้หลายที่ 1 ตำแหน่ง = 1 ลิงก์ ระบบจะบอกได้ว่าลูกค้ากดมาจากตรงไหน</p></div></div>
-    <div class="pick" style="grid-template-columns:repeat(auto-fill,minmax(170px,1fr))">${PLACES[F.kind].map(([t,ic])=>`<button class="${F.places.includes(t)?'on':''}" onclick="togPlace('${t}')"><span class="hi" style="width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--sf);color:var(--vio)">${I(ic,'s')}</span><span>${t}</span>${F.places.includes(t)?`<span class="ck">${I('check')}</span>`:''}</button>`).join('')}</div>
+    ${msel('place', PLACES[F.kind].map(([t,ic])=>[t,t,ic,'']), F.places, 'togPlace', 'เลือกตำแหน่งที่วางลิงก์')}
     <label class="lbl mt">ที่อื่น (ไม่บังคับ)</label>
     <input class="inp" placeholder="เช่น คอมเมนต์ใต้โพสต์รีวิว" value="${esc(F.other)}" oninput="F.other=this.value;updPreview()">
     <label class="lbl mt">ชื่อโปร / แคมเปญ (ไม่บังคับ)</label>
@@ -908,10 +982,19 @@ V.create = () => {
   <details class="adv mt" ${ads?'open':''}><summary>${I('chev','s')}${ads?'พารามิเตอร์ URL / ลิงก์ที่จะได้ (คัดลอกไปวางได้เลย)':'ดู UTM ที่ระบบสร้างให้'}</summary><div id="pv" class="mt"></div></details></section>
   </div>`;
 };
-function adUtm(spot, cr){
-  const A=F.ad, cta=spot==='cta';
+function adAdd(ci,si){ const A=F.ad; if(ci==null) A.camps.push(newCamp()); else if(si==null) A.camps[ci].sets.push(newSet()); else A.camps[ci].sets[si].crs.push(''); render(); }
+function adDel(ci,si,ki){ const A=F.ad; if(si==null) A.camps.splice(ci,1); else if(ki==null) A.camps[ci].sets.splice(si,1); else A.camps[ci].sets[si].crs.splice(ki,1); render(); }
+// แตกเป็นแอดทีละตัว: แคมเปญ × ชุดโฆษณา × ครีเอทีฟ (ช่องว่าง = ให้ Meta เติม)
+function adLeaves(){
+  // ทุกช่องครีเอทีฟ = 1 ลิงก์ (ถึงยังไม่ใส่ชื่อก็ได้ลิงก์แยก)
+  const out=[]; let n=0;
+  F.ad.camps.forEach(c=>c.sets.forEach(st=>st.crs.forEach(cr=>{ n++; out.push({camp:c.n.trim(),set:st.n.trim(),cr:cr.trim(),no:n}); })));
+  return out;
+}
+function adUtm(spot, cr, lf){
+  lf=lf||{camp:'',set:''}; const cta=spot==='cta', A={camp:lf.camp,set:lf.set};
   const o = {utm_source: cta?'{{site_source_name}}':'meta', utm_medium:'paid', link_spot:spot,
-    utm_campaign: A.camp.trim() || (cta?'{{campaign.name}}':''), utm_term: A.set.trim() || (cta?'{{adset.name}}':''), utm_content: (cr||'').trim() || (cta?'{{ad.name}}':'')};
+    utm_campaign: A.camp || (cta?'{{campaign.name}}':''), utm_term: A.set || (cta?'{{adset.name}}':''), utm_content: (cr||'').trim() || (cta?'{{ad.name}}':'')};
   if(cta) Object.assign(o,{campaign_id:'{{campaign.id}}',adset_id:'{{adset.id}}',ad_id:'{{ad.id}}',placement:'{{placement}}'});
   Object.keys(o).forEach(k=>{ if(!o[k]) delete o[k]; });
   return o;
@@ -919,7 +1002,7 @@ function adUtm(spot, cr){
 function draftErr(){
   if(F.kind==='meta'){
     if(!F.ad.spots.length) return 'เลือกว่าจะวางลิงก์ที่ปุ่ม CTA หรือ Caption';
-    if(F.ad.spots.includes('caption') && (!F.ad.camp.trim() || !F.ad.crs.some(c=>c.trim()))) return 'ลิงก์ใน Caption ต้องใส่ชื่อแคมเปญ และครีเอทีฟอย่างน้อย 1 ตัว';
+    if(F.ad.spots.includes('caption') && adLeaves().some(x=>!x.camp||!x.cr)) return 'ลิงก์ใน Caption ต้องใส่ชื่อแคมเปญ และครีเอทีฟให้ครบทุกชุด';
     return '';
   }
   return F.places.length||F.other.trim() ? '' : 'เลือกตำแหน่งที่วางลิงก์อย่างน้อย 1 ที่';
@@ -927,10 +1010,10 @@ function draftErr(){
 function draftLinks(){
   if(draftErr()) return [];
   if(F.kind==='meta'){
-    const crs = F.ad.crs.map(c=>c.trim()).filter(Boolean), out=[];
-    F.ad.spots.forEach(sp=>{ (crs.length?crs:['']).forEach(cr=>{
-      const lab = sp==='cta'?'ปุ่ม CTA':'Caption';
-      out.push({source:'meta', spot:sp, place:lab, name:lab+' · '+(cr?shortN(cr):F.ad.camp.trim()?shortN(F.ad.camp):'ทุกแอด'), utm:adUtm(sp,cr)}); }); });
+    const out=[], leaves=adLeaves();
+    F.ad.spots.forEach(sp=>{ leaves.forEach(lf=>{
+      const lab = sp==='cta'?'ปุ่ม CTA':'Caption', nm=lf.cr?shortN(lf.cr):(leaves.length>1?'ครีเอทีฟ '+lf.no+(lf.set?' · '+shortN(lf.set):''):(lf.set||lf.camp?shortN(lf.set||lf.camp):'ทุกแอด'));
+      out.push({source:'meta', spot:sp, place:lab, name:lab+' · '+nm, utm:adUtm(sp,lf.cr,lf)}); }); });
     return out;
   }
   const ps=[...F.places, ...(F.other.trim()?[F.other.trim()]:[])];
@@ -938,7 +1021,8 @@ function draftLinks(){
 }
 function updPreview(){
   const d=draftLinks(), err=draftErr(), n=$('cnt'), pv=$('pv');
-  if(n) n.innerHTML = d.length ? `จะได้ <b>${d.length}</b> ลิงก์` : `<span style="color:var(--warn)">${I('pin','s')} ${err}</span>`;
+  const lv=F.kind==='meta'?adLeaves():[], cn0=new Set(lv.map(x=>x.camp).filter(Boolean)).size, cn=Math.max(cn0,F.kind==='meta'?F.ad.camps.length:0), sn=F.kind==='meta'?F.ad.camps.reduce((a,c)=>a+c.sets.length,0):0, kn=lv.length;
+  if(n) n.innerHTML = d.length ? `จะได้ <b>${d.length}</b> ลิงก์${F.kind==='meta'&&(cn||sn||kn)?` <span class="muted">(${[cn&&cn+' แคมเปญ',sn&&sn+' ชุดโฆษณา',kn&&kn+' ครีเอทีฟ'].filter(Boolean).join(' · ')}${F.ad.spots.length>1?' × 2 ตำแหน่ง':''})</span>`:''}` : `<span style="color:var(--warn)">${I('pin','s')} ${err}</span>`;
   if(pv) pv.innerHTML = d.map(x=>{ const q=utmString(x.utm); return `<div style="margin-bottom:10px"><div class="row" style="gap:8px;margin-bottom:4px">${ico(x.source,'sm')}<b style="font-size:13px">${esc(x.name)}</b>${x.spot==='caption'?'<span class="chip n">ใช้ลิงก์เต็มหลังสร้าง</span>':''}</div>
       <div class="row" style="align-items:center;flex-wrap:nowrap"><div class="code" style="flex:1">${hiDyn(q)}</div>${copyBtn(q,'คัดลอก','sm pri')}</div></div>`; }).join('')
     + (F.kind==='meta' && d.some(x=>x.spot==='cta') ? `<p class="muted">ของปุ่ม CTA: วางในช่อง <b>พารามิเตอร์ URL</b> ได้เลย ส่วนช่อง URL เว็บไซต์ จะได้หลังกดสร้างลิงก์</p>` : '') || '<span class="muted">ยังไม่มี</span>';
@@ -959,7 +1043,7 @@ const isCaption = l => (l.utm||{}).link_spot==='caption' || l.spot==='caption';
 function adInfo(u){ return [['mega','แคมเปญ',u.utm_campaign],['users','ชุดโฆษณา',u.utm_term],['star','ครีเอทีฟ',u.utm_content]]
   .map(([ic,t,v])=>`<div>${I(ic,'s')}<span class="muted" style="flex:none">${t}:</span><span class="ell">${v?(/\{\{/.test(v)?'<span class="muted">Meta เติมให้อัตโนมัติ</span>':esc(v)):'—'}</span></div>`).join(''); }
 function metaPanel(l){
-  const base=baseLink(l), u=l.utm||{}, q=utmString(u), full=base+'&'+q;
+  const base=baseLink(l), u=l.utm||{}, q=utmString(u), full=isCaption(l)?base:base+'&'+q;
   if(isCaption(l)) return `
   <div class="mp">
     <div class="mp-h">${I('doc','s')} ลิงก์สำหรับ Caption แอด <span class="muted">· วางในข้อความหลักของแอด</span></div>
@@ -1192,7 +1276,7 @@ V.settings = () => `
       <dt>สถานะ</dt><dd>${DEMO?'<span class="chip" style="background:var(--warn-s);color:var(--warn)">โหมดตัวอย่าง</span> ยังไม่ได้ใส่ API_URL ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น':'<span class="chip g">เชื่อมต่อแล้ว</span> Google Sheets'}</dd>
       <dt>ชื่อธุรกิจ</dt><dd>${esc(CFG.BRAND)||'–'}</dd>
       <dt>LIFF Endpoint URL ${tip('ใส่ค่านี้ตอนสร้าง LIFF ของทุกบัญชี (ใช้ค่าเดียวกันได้ทุกบัญชี)','l')}</dt><dd class="code">${esc(baseUrl())}liff.html</dd>
-      <dt>ลิงก์จะขึ้นต้นด้วย</dt><dd class="code">${esc(baseUrl())}go.html</dd>
+      <dt>ลิงก์จะหน้าตาแบบนี้</dt><dd class="code">${esc(baseUrl())}line/?ab12cd</dd>
       <dt>API_URL</dt><dd class="code">${esc(CFG.API_URL)||'–'}</dd>
     </dl></section>
   ${DEMO?`<section class="card" style="--ic:#e0963a"><h2><span class="hi">${I('star','s')}</span>ข้อมูลตัวอย่าง</h2><p class="hint" style="margin-top:4px">ตอนนี้แสดงข้อมูลสมมติให้ลองใช้งาน</p>
@@ -1319,14 +1403,18 @@ document.addEventListener('click',e=>{ if(VIEW!=='map') return; const p=e.target
 
 /* ---------------- router ---------------- */
 function go(v){ if(VIEW===v){render();return;} VIEW=v; location.hash=v; render(); window.scrollTo(0,0); document.body.classList.remove('sb-open'); }
+let LASTV='';
 function render(quiet){
   if(!V[VIEW]) VIEW='home';
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===VIEW));
   $('ttl').textContent=TITLES[VIEW][0]; $('ttlSub').textContent=TITLES[VIEW][1];
   const app=$('app'); app.innerHTML = V[VIEW]();
-  if(quiet) app.querySelectorAll('.anim').forEach(e=>e.classList.remove('anim'));
+  // เปลี่ยนหน้าเท่านั้นถึงมีแอนิเมชัน ส่วนกดตัวกรอง/พิมพ์ จะไม่กระพริบ
+  const changed = LASTV!==VIEW; LASTV=VIEW;
+  if(quiet || !changed) app.querySelectorAll('.anim').forEach(e=>e.classList.remove('anim'));
+  else { app.classList.remove('v-in'); void app.offsetWidth; app.classList.add('v-in'); }
   if(VIEW==='create') updPreview();
-  countUp();
+  countUp(changed && !quiet);
   const today=DATA.customers.filter(c=>c.t>=new Date().setHours(0,0,0,0)).length;
   $('nbCust').hidden=!today; $('nbCust').textContent=today;
 }

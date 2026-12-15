@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>กำลังเปิด LINE...</title>
+<meta property="og:title" content="เพิ่มเพื่อน LINE">
+<meta property="og:description" content="แตะเพื่อเพิ่มเพื่อนและคุยกับเราทาง LINE">
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="config.js"></script>
 <style>
@@ -31,7 +33,9 @@ a.btn{display:block;background:linear-gradient(135deg,#7b5cff,#5a3fe0);color:#ff
 (function(){
   var CFG = window.LINEWHAT_CONFIG || {};
   var q = new URLSearchParams(location.search);
-  var code = (q.get('l')||'').replace(/[^a-z0-9]/gi,'').slice(0,12);
+  // รองรับทั้งแบบ ?l=รหัส และแบบสั้น ?รหัส
+  var bare = ''; q.forEach(function(v,k){ if(!bare && !v && /^[a-z0-9]{4,12}$/i.test(k)) bare = k; });
+  var code = (q.get('l')||bare||'').replace(/[^a-z0-9]/gi,'').slice(0,12);
   var oa = '@' + (q.get('oa') || (CFG.LINE_OA_ID||'')).replace(/^@/,'');
   // หลายบัญชี LINE: ลิงก์บอกเองว่าเป็นบัญชีไหน (a) และใช้ LIFF ตัวไหน (lf)
   var acc = (q.get('a')||'').replace(/[^a-z0-9_-]/gi,'').slice(0,20);
@@ -42,7 +46,7 @@ a.btn{display:block;background:linear-gradient(135deg,#7b5cff,#5a3fe0);color:#ff
 
   // เก็บ UTM และพารามิเตอร์อื่นๆ ทั้งหมด (เช่น ad_id, fbclid, gclid, ttclid)
   var u = {};
-  q.forEach(function(v,k){ if(['l','oa','d','m','a','lf'].indexOf(k)<0 && Object.keys(u).length<20) u[k.slice(0,40)] = String(v).slice(0,200); });
+  q.forEach(function(v,k){ if(['l','oa','d','m','a','lf',bare].indexOf(k)<0 && Object.keys(u).length<20) u[k.slice(0,40)] = String(v).slice(0,200); });
 
   // ทุกลิงก์พาไปเพิ่มเพื่อน LINE
   // มี LIFF → ผ่านหน้า LIFF ก่อนเพื่อรู้ว่าเป็นลูกค้าคนไหน แล้วค่อยพาไปเพิ่มเพื่อน
