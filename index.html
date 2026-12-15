@@ -291,6 +291,30 @@ details.adv[open] summary .vi{transform:rotate(90deg)}
 .cc-j .on b{color:var(--ink)}
 .cc-j>div{overflow:visible}.cc-j small{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
+
+.ibx{display:grid;grid-template-columns:330px minmax(0,1fr) 280px;gap:0;padding:0!important;height:calc(100vh - 150px);min-height:520px;overflow:hidden}
+.ibx-l{display:flex;flex-direction:column;gap:10px;padding:18px 14px;border-right:1px solid var(--line);min-height:0}
+.ibx-lh{padding:0 4px}.ibx-f{flex:none}.ibx-f button{font-size:13px;padding:7px 12px;display:inline-flex;align-items:center}.ibx-s{flex:1;min-width:0;padding:8px 10px;font-size:13px}
+.ibx-j{display:flex;flex-direction:column;gap:2px}.ibx-j>div{display:grid;grid-template-columns:28px 1fr;column-gap:9px;align-items:center;padding:5px 0;position:relative;opacity:.5}
+.ibx-j>div.on{opacity:1}.ibx-j span{grid-row:span 2;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--sf2);color:var(--mut)}
+.ibx-j>div.on span{background:var(--c);color:#fff}.ibx-j b{font-size:13px;font-weight:600}.ibx-j small{font-size:11.5px;color:var(--mut)}
+.nb.in{position:static;display:inline-grid;margin-left:3px;min-width:18px;height:18px;font-size:10.5px}
+.ibx-list{overflow:auto;display:flex;flex-direction:column;gap:4px;margin:0 -4px;padding:0 4px;min-height:0}
+.ibx-it{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:14px;cursor:pointer;transition:background .15s}
+.ibx-it:hover{background:var(--sf2)}.ibx-it.on{background:var(--vio-s);box-shadow:inset 3px 0 0 #6c4df6}
+.ibx-it b{font-weight:600;font-size:14px}.ibx-it.w b{color:var(--navy)}.ibx-it .muted{font-size:12.5px}.ibx-it.w .muted.ell{color:var(--txt,#222);font-weight:500}
+.ibx-dot{width:9px;height:9px;border-radius:50%;background:#e0963a;flex:none;box-shadow:0 0 0 3px #e0963a33}
+.ibx-src{margin-top:4px;transform:scale(.88);transform-origin:left}
+.ibx-c{display:flex;flex-direction:column;gap:10px;padding:16px 18px;min-width:0;min-height:0}
+.ibx-ch{display:flex;align-items:center;gap:11px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.ibx-c .ch-l{flex:1;height:auto;min-height:0}
+.ibx-r{border-left:1px solid var(--line);padding:20px 16px;display:flex;flex-direction:column;gap:18px;overflow:auto;background:linear-gradient(180deg,var(--sf2),transparent 40%)}
+.av.xl{width:72px;height:72px;font-size:28px;margin:0 auto}
+.ibx-k{font-size:11.5px;font-weight:600;color:var(--mut);letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px}
+.ibx-v{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--mut);margin-bottom:6px;min-width:0}
+.ibx-r .jr{flex-direction:column;gap:6px}.ibx-r .js{flex-direction:row;justify-content:flex-start;text-align:left;gap:8px}
+@media(max-width:1380px){ .ibx{grid-template-columns:300px minmax(0,1fr)} .ibx-r{display:none} }
+@media(max-width:900px){ .ibx{grid-template-columns:1fr;height:auto} .ibx-l{border-right:0;max-height:360px} }
 .cc-chat{align-self:flex-start;margin-top:-2px}
 .ch{display:flex;flex-direction:column;gap:12px;text-align:left}
 .ch-h{display:flex;align-items:center;gap:11px}
@@ -372,7 +396,7 @@ html:not([data-theme=dark]) body{background:radial-gradient(520px 420px at 4% 8%
 .sb nav a.on{background:#6c4df6;color:#fff;font-weight:500;box-shadow:0 8px 18px -10px #6c4df6}
 .sb nav a.on::before{display:none}
 .sb nav a .vi{color:var(--nc,var(--vio))}.sb nav a.on .vi{color:#fff}
-.sb nav a[data-v=home]{--nc:#3a9aa3}.sb nav a[data-v=customers]{--nc:#d9657f}.sb nav a[data-v=map]{--nc:#3f9a72}.sb nav a[data-v=create]{--nc:#7c6fd0}.sb nav a[data-v=links]{--nc:#3f9a72}.sb nav a[data-v=campaigns]{--nc:#e0963a}.sb nav a[data-v=settings]{--nc:#6e6a8f}
+.sb nav a[data-v=home]{--nc:#3a9aa3}.sb nav a[data-v=customers]{--nc:#d9657f}.sb nav a[data-v=chat]{--nc:#06a94d}.sb nav a[data-v=map]{--nc:#3f9a72}.sb nav a[data-v=create]{--nc:#7c6fd0}.sb nav a[data-v=links]{--nc:#3f9a72}.sb nav a[data-v=campaigns]{--nc:#e0963a}.sb nav a[data-v=settings]{--nc:#6e6a8f}
 .sb nav a.on .nb{background:#fff;color:#6c4df6}
 .mainw{display:flex;flex-direction:column;min-width:0}
 .top{position:sticky;top:12px;z-index:30;margin:12px 12px 0 12px;min-height:64px;padding:10px 12px 10px 12px;border-radius:22px;background:rgba(255,255,255,.4);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);border:1px solid rgba(255,255,255,.75);box-shadow:0 10px 40px -18px rgba(76,60,170,.35),inset 0 1px 0 rgba(255,255,255,.9)}
@@ -577,6 +601,7 @@ body.sb-min .sb{overflow:visible}
     <a href="#home" data-v="home"><svg class="vi"><use href="#i-home"/></svg><span class="lbl">ภาพรวม</span></a>
     <a href="#map" data-v="map"><svg class="vi"><use href="#i-pin"/></svg><span class="lbl">แผนที่ลูกค้า</span></a>
     <a href="#customers" data-v="customers"><svg class="vi"><use href="#i-users"/></svg><span class="lbl">ลูกค้า</span><b class="nb" id="nbCust" hidden></b></a>
+    <a href="#chat" data-v="chat"><svg class="vi"><use href="#i-msg"/></svg><span class="lbl">แชท</span><b class="nb" id="nbChat" hidden></b></a>
     <div class="grp">ลิงก์</div>
     <a href="#create" data-v="create"><svg class="vi"><use href="#i-wand"/></svg><span class="lbl">สร้างลิงก์</span></a>
     <a href="#links" data-v="links"><svg class="vi"><use href="#i-link"/></svg><span class="lbl">ลิงก์ทั้งหมด</span></a>
@@ -870,7 +895,7 @@ function setRange(k){ RANGE=k; localStorage.lw_range=k; render(); }
 
 /* ---------------- views ---------------- */
 let VIEW = (location.hash||'#home').slice(1);
-const V = {}, TITLES = {home:['ภาพรวม','ลูกค้าที่เพิ่มเพื่อน LINE มาจากไหน'],map:['แผนที่ลูกค้า','ลูกค้าอยู่จังหวัดไหน และแอดไหนได้ผลในพื้นที่ไหน'],customers:['ลูกค้า','ทุกคนที่กดลิงก์และเพิ่มเพื่อน พร้อมที่มา'],create:['สร้างลิงก์','ได้ลิงก์ + QR + UTM ในครั้งเดียว'],links:['ลิงก์ทั้งหมด','ลิงก์ไหนได้ลูกค้าจริง'],campaigns:['แคมเปญ / แอด','เลือกแคมเปญ ดูว่าคนคลิก เพิ่มเพื่อน และทักมากี่คน'],settings:['ตั้งค่า','การเชื่อมต่อและวิธีใช้งาน']};
+const V = {}, TITLES = {chat:['แชท','คุยกับลูกค้า พร้อมรู้ว่ามาจากแอดไหน'],home:['ภาพรวม','ลูกค้าที่เพิ่มเพื่อน LINE มาจากไหน'],map:['แผนที่ลูกค้า','ลูกค้าอยู่จังหวัดไหน และแอดไหนได้ผลในพื้นที่ไหน'],customers:['ลูกค้า','ทุกคนที่กดลิงก์และเพิ่มเพื่อน พร้อมที่มา'],create:['สร้างลิงก์','ได้ลิงก์ + QR + UTM ในครั้งเดียว'],links:['ลิงก์ทั้งหมด','ลิงก์ไหนได้ลูกค้าจริง'],campaigns:['แคมเปญ / แอด','เลือกแคมเปญ ดูว่าคนคลิก เพิ่มเพื่อน และทักมากี่คน'],settings:['ตั้งค่า','การเชื่อมต่อและวิธีใช้งาน']};
 
 V.home = () => {
   const S = stats();
@@ -967,8 +992,8 @@ function custCard(c){
    ฝั่งแอดมิน: เก็บได้เฉพาะข้อความที่ตอบผ่าน Line what (ส่งด้วย Messaging API) ข้อความที่ตอบใน LINE OA Manager ระบบอื่นมองไม่เห็น */
 const CHAT_T=[
   [['u','สนใจทำจมูกค่ะ ราคาเท่าไหร่คะ'],['a','สวัสดีค่ะ ขอบคุณที่ทักมานะคะ 😊 ตอนนี้มีโปรเดือนนี้ค่ะ ขอทราบว่าสนใจแบบไหนคะ'],['u','แบบโอเพ่นค่ะ'],['a','ได้เลยค่ะ เดี๋ยวส่งรายละเอียดโปรและรีวิวให้นะคะ'],['a','[รูปภาพ]'],['u','[สติกเกอร์]'],['u','จองปรึกษาหมอได้วันไหนบ้างคะ']],
-  [['u','มีโปรปีใหม่มั้ยครับ'],['a','มีค่ะ ลด 20% ถึง 31 ม.ค. ค่ะ สนใจบริการไหนคะ'],['u','ขอดูรีวิวหน่อยครับ'],['a','[รูปภาพ]'],['u','โอเคครับ เดี๋ยวขอคิดก่อน']],
-  [['u','สวัสดีค่ะ'],['u','เห็นแอดในเฟซค่ะ อยากสอบถามรายละเอียด'],['a','สวัสดีค่ะ ยินดีให้ข้อมูลค่ะ สนใจเรื่องไหนเป็นพิเศษคะ'],['u','ปรึกษาฟรีมั้ยคะ'],['a','ฟรีค่ะ จองคิวได้เลยนะคะ เสาร์นี้ยังว่างค่ะ'],['u','เอาเสาร์นี้ค่ะ']],
+  [['u','มีโปรปีใหม่มั้ยครับ'],['a','มีค่ะ ลด 20% ถึง 31 ม.ค. ค่ะ สนใจบริการไหนคะ'],['u','ขอดูรีวิวหน่อยครับ'],['a','[รูปภาพ]'],['u','โอเคครับ เดี๋ยวขอคิดก่อน'],['a','ได้เลยค่ะ มีคำถามทักมาได้ตลอดนะคะ 😊']],
+  [['u','สวัสดีค่ะ'],['u','เห็นแอดในเฟซค่ะ อยากสอบถามรายละเอียด'],['a','สวัสดีค่ะ ยินดีให้ข้อมูลค่ะ สนใจเรื่องไหนเป็นพิเศษคะ'],['u','ปรึกษาฟรีมั้ยคะ'],['a','ฟรีค่ะ จองคิวได้เลยนะคะ เสาร์นี้ยังว่างค่ะ'],['u','เอาเสาร์นี้ค่ะ'],['a','จองให้แล้วค่ะ เสาร์นี้ 11:00 น. นะคะ']],
   [['u','[สติกเกอร์]'],['u','ราคาเริ่มต้นเท่าไหร่คะ'],['a','เริ่มต้นที่ 29,900 บาทค่ะ รวมค่าปรึกษาและติดตามผลแล้วค่ะ']]];
 const CHAT_X={};
 function chatOf(c){
@@ -1001,10 +1026,53 @@ let CH_BUSY=false;
 async function sendChat(id){
   const c=DATA.customers.find(x=>String(x.id)===String(id)), i=$('chIn'), x=(i.value||'').trim(); if(!c||!x||CH_BUSY) return;
   CH_BUSY=true; i.disabled=true;
-  try{ const r=await Store.sendChat(c,x); chatOf(c).push({t:r.t||Date.now(),f:'a',k:'text',x}); i.value=''; $('chL').innerHTML=chatBody(c); $('chL').scrollTop=1e9; }
+  try{ const r=await Store.sendChat(c,x); chatOf(c).push({t:r.t||Date.now(),f:'a',k:'text',x}); i.value=''; if(VIEW==='chat'&&!$('modal').classList.contains('on')){ render(true); } else { $('chL').innerHTML=chatBody(c); $('chL').scrollTop=1e9; } }
   catch(e){ toast('ส่งไม่สำเร็จ: '+e.message); }
-  finally{ CH_BUSY=false; i.disabled=false; i.focus(); }
+  finally{ CH_BUSY=false; const j=$('chIn'); if(j){ j.disabled=false; j.focus(); } }
 }
+
+
+/* ---- เมนูแชท: กล่องข้อความรวม 3 ช่อง (รายชื่อ | แชท | ข้อมูลลูกค้า) ---- */
+let CHID='', CHQ='', CHF='';
+const chatLast = c => { const a=chatOf(c); return a[a.length-1]; };
+const chatWait = c => { const m=chatLast(c); return m && m.f==='u'; };
+const chatList = () => DATA.customers.filter(c=>c.msg).sort((a,b)=>((chatLast(b)||{}).t||0)-((chatLast(a)||{}).t||0));
+const chatPrev = m => !m ? '' : (m.f==='a'?'คุณ: ':'')+(m.k==='text'?m.x:({sticker:'ส่งสติกเกอร์',image:'ส่งรูปภาพ',video:'ส่งวิดีโอ',audio:'ส่งข้อความเสียง',file:'ส่งไฟล์',location:'ส่งตำแหน่ง'}[m.k]||'ส่งข้อความ'));
+function setChat(id){ CHID=id; render(true); }
+const avOf = (c,cls='') => `<div class="av ${cls}">${c.pic?`<img src="${esc(c.pic)}" alt="" loading="lazy">`:esc((c.name||'?').slice(0,1))}</div>`;
+V.chat = () => {
+  const all=chatList(), wait=all.filter(chatWait).length;
+  const list=all.filter(c=>(!CHF||(CHF==='wait'?chatWait(c):custSource(c)===CHF))&&(!CHQ||((c.name||'')+chatOf(c).map(m=>m.x).join(' ')+JSON.stringify(c.u||{})).toLowerCase().includes(CHQ.toLowerCase())));
+  if(!list.find(c=>c.id===CHID)) CHID=(list[0]||{}).id||'';
+  const c=list.find(x=>x.id===CHID), used=[...new Set(all.map(custSource))];
+  const l=c&&linkBy(c.code), u=(c&&c.u)||{}, stat=v=>v&&!String(v).includes('{{');
+  const info = c ? [['mega','แคมเปญ',u.utm_campaign,'#e0963a'],['users','ชุดโฆษณา',u.utm_term,'#2f9e6e'],['star','ครีเอทีฟ',u.utm_content,'#7c5cf0']].filter(x=>stat(x[2])) : [];
+  return `<section class="card ibx anim">
+    <aside class="ibx-l">
+      <div class="ibx-lh"><h2 style="margin:0"><span class="hi" style="--ic:#06a94d">${I('msg','s')}</span>แชท <small>${all.length} คน</small></h2></div>
+      ${searchBox(CHQ,'ค้นหาชื่อ ข้อความ หรือแคมเปญ...','CHQ')}
+      <div class="row" style="gap:8px;flex-wrap:nowrap"><div class="seg ibx-f"><button class="${CHF!=='wait'&&!used.includes(CHF)||!CHF?'on':''}" onclick="CHF='';render(true)">ทั้งหมด</button><button class="${CHF==='wait'?'on':''}" onclick="CHF='wait';render(true)">รอตอบ${wait?`<b class="nb in">${wait}</b>`:''}</button></div>
+        <select class="inp ibx-s" onchange="CHF=this.value;render(true)"><option value="">ทุกช่องทาง</option>${used.map(k=>`<option value="${k}" ${CHF===k?'selected':''}>${srcOf(k).name}</option>`).join('')}</select></div>
+      <div class="ibx-list">${list.map(x=>{ const m=chatLast(x), w=chatWait(x); return `<button class="ibx-it ${x.id===CHID?'on':''} ${w?'w':''}" onclick="setChat('${esc(x.id)}')">
+        ${avOf(x)}<div class="grow" style="min-width:0"><div class="row between" style="gap:6px;flex-wrap:nowrap"><b class="ell">${esc(x.name||'ไม่ทราบชื่อ')}</b><small class="muted" style="flex:none">${m?when(m.t):''}</small></div>
+        <div class="row between" style="gap:6px;flex-wrap:nowrap"><span class="muted ell">${esc(chatPrev(m))}</span>${w?'<i class="ibx-dot" title="รอตอบ"></i>':''}</div>
+        <div class="ibx-src">${tag(custSource(x))}</div></div></button>`; }).join('') || `<div class="empty">${I('msg')}<br>ยังไม่มีแชท</div>`}</div>
+    </aside>
+    <div class="ibx-c">${c?`
+      <header class="ibx-ch">${avOf(c)}<div class="grow" style="min-width:0"><b class="ell" style="display:block">${esc(c.name||'ไม่ทราบชื่อ')}</b><span class="muted">${chatWait(c)?'<span style="color:#e0963a;font-weight:600">● รอตอบ</span> · ':''}${STAGE_T[Math.max(0,stageOf(c))]}</span></div>
+        ${tag(custSource(c))}<a class="btn sm" href="https://chat.line.biz/" target="_blank" rel="noopener" title="เปิด LINE OA Manager">${I('ext','s')}<span class="bt">OA Manager</span></a></header>
+      <div class="ch-l" id="chL">${chatBody(c)}</div>
+      <div class="ch-in"><input class="inp" id="chIn" placeholder="พิมพ์ตอบ ${esc(c.name||'')}..." onkeydown="if(event.key==='Enter')sendChat('${esc(c.id)}')"><button class="btn pri" onclick="sendChat('${esc(c.id)}')">${I('msg','s')}ส่ง</button></div>
+      <p class="muted ch-n">${I('shield','s')} ส่งผ่าน Messaging API นับรวมในโควตาข้อความรายเดือน · ข้อความที่ตอบใน LINE OA Manager จะไม่ขึ้นที่นี่</p>`
+      :`<div class="empty" style="margin:auto">${I('msg')}<br>เลือกแชททางซ้าย</div>`}</div>
+    ${c?`<aside class="ibx-r">
+      <div style="text-align:center">${avOf(c,'xl')}<b style="display:block;margin-top:8px">${esc(c.name||'ไม่ทราบชื่อ')}</b><span class="muted">${provTH(c.g)?esc(provTH(c.g))+' · ':''}${when(c.t)}</span></div>
+      <div><div class="ibx-k">เส้นทาง</div><div class="ibx-j">${steps(c).map((x,i)=>`<div class="${x[1]?'on':''}" style="--c:${STEP_I[i][1]}"><span>${I(x[1]?'check':STEP_I[i][0],'s')}</span><b>${x[0]}</b><small>${x[1]?tShort(x[1]):(x[2]||'ยังไม่ถึง')}</small></div>`).join('')}</div></div>
+      <div><div class="ibx-k">มาจาก</div><div class="ibx-v">${I('pin','s')}<span>${esc(!l?'เพิ่มเพื่อนเอง ไม่ได้กดลิงก์':isAd(l)?'แอด Meta'+(u.placement?' · '+u.placement:''):(l.place||l.name))}</span></div>
+        ${info.map(([ic,t,v,col])=>`<div class="ibx-v" title="${esc(t+': '+v)}"><span class="at-t" style="--lc:${col}">${t}</span><span class="ell">${esc(shortN(v))}</span></div>`).join('')}</div>
+    </aside>`:''}
+  </section>`;
+};
 
 /* ---- create ---- */
 const AD_SPOTS = [
@@ -1578,6 +1646,7 @@ function render(quiet){
   countUp(changed && !quiet);
   const today=DATA.customers.filter(c=>c.t>=new Date().setHours(0,0,0,0)).length;
   $('nbCust').hidden=!today; $('nbCust').textContent=today;
+  const wait=chatList().filter(c=>chatWait(c)).length; $('nbChat').hidden=!wait; $('nbChat').textContent=wait;
 }
 $('nav').onclick = e => { const a=e.target.closest('a'); if(a){ e.preventDefault(); go(a.dataset.v); } };
 window.onhashchange = () => { const v=location.hash.slice(1); if(v!==VIEW&&V[v]){VIEW=v;render();} };
