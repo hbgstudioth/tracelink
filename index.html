@@ -728,17 +728,18 @@ function draftLinks(){
 }
 function updPreview(){
   const d=draftLinks(), b=$('mkBtn'), n=$('cnt'), pv=$('pv');
-  if(b) b.disabled=!d.length;
-  if(n) n.innerHTML = d.length ? `จะได้ <b>${d.length}</b> ลิงก์` : 'ใส่ตำแหน่งที่วางอย่างน้อย 1 ที่';
+  if(n) n.innerHTML = d.length ? `จะได้ <b>${d.length}</b> ลิงก์` : `<span style="color:var(--warn)">${I('pin','s')} ใส่ตำแหน่งที่วางในขั้นที่ 2 ก่อน (หรือกดปุ่มลัดด้านล่างช่อง)</span>`;
   if(pv) pv.innerHTML = d.map(x=>{ const q=utmString(x.utm); return `<div class="row" style="align-items:center;flex-wrap:nowrap;margin-bottom:8px">${ico(x.source,'sm')}<div class="code" style="flex:1">${hiDyn(q)}</div>${copyBtn(q,'คัดลอก','sm pri')}</div>`; }).join('')
     + (F.kind==='meta' && d.length ? `<p class="muted" style="margin-top:4px">วางในช่อง <b>พารามิเตอร์ URL</b> ของแอดได้เลย ส่วนช่อง URL เว็บไซต์ จะได้หลังกดสร้างลิงก์</p>` : '') || '<span class="muted">ยังไม่มี</span>';
 }
 function newCode(){ let c; do{ c=Math.random().toString(36).slice(2,8); }while(!/^[a-z0-9]{6}$/.test(c)||linkBy(c)); return c; }
 async function createLinks(){
+  const d=draftLinks();
+  if(!d.length){ const i=document.querySelector('.step input.inp'); if(i){ i.focus(); i.scrollIntoView({block:'center',behavior:'smooth'}); i.style.boxShadow='inset 0 0 0 1.5px var(--bad),0 0 0 4px var(--bad-s)'; } toast('ใส่ตำแหน่งที่วางลิงก์ก่อน'); return; }
   const btn=$('mkBtn'); btn.disabled=true; btn.innerHTML='กำลังสร้าง...';
-  const arr = draftLinks().map(x=>({code:newCode(),dest:'friend',msg:'',created:Date.now(),...x}));
+  const arr = d.map(x=>({code:newCode(),dest:'friend',msg:'',created:Date.now(),...x}));
   try{ await Store.addLinks(arr); LAST=arr; F=freshForm(); render(); window.scrollTo({top:0,behavior:'smooth'}); toast('สร้างลิงก์เรียบร้อย'); }
-  catch(e){ alert('สร้างไม่สำเร็จ: '+e.message); btn.disabled=false; btn.innerHTML=I('wand','s')+'สร้างลิงก์'; }
+  catch(e){ toast('สร้างไม่สำเร็จ: '+e.message); btn.disabled=false; btn.innerHTML=I('wand','s')+'สร้างลิงก์'; }
 }
 /* สรุปสำหรับวางใน Meta Ads Manager */
 function metaPanel(l){
