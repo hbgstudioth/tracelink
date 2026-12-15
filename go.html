@@ -30,18 +30,33 @@ a.btn:active{opacity:.85}
 .ft{margin-top:22px;color:#a0a5ad;font-size:12px;line-height:1.6}
 .ft b{color:#6b7078;font-weight:500}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* layout like LINE's open-app page, branded with the clinic (no LINE logo) */
+.card{display:flex;flex-direction:column;align-items:center}
+.av{width:112px;height:112px;border-radius:26px;background:#f2f3f5;color:#06C755;font-size:44px;box-shadow:none;margin-bottom:22px;position:relative;overflow:visible}
+.av img{border-radius:26px}
+.lb{position:absolute;right:-10px;bottom:-10px;width:44px;height:44px;border-radius:12px;background:#06C755;display:grid;place-items:center;box-shadow:0 0 0 4px #fff}
+.nm{font-size:22px;line-height:1.35;font-weight:600;margin:0}
+.id{margin:6px 0 0;font-size:13px}
+.st,.bar{display:none}
+.bot{position:fixed;left:0;right:0;bottom:0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));background:#fff;display:none;flex-direction:column;gap:12px}
+body.slow .bot{display:flex}
+.bot a{display:flex;align-items:center;justify-content:center;padding:15px;border-radius:8px;font-weight:600;font-size:17px;text-decoration:none}
+.bot a.btn{background:#06A535;color:#fff}
+.bot a.dl{border:1.5px solid #dfe3e8;color:#444}
+.ft{margin-top:18px}
 </style>
 </head>
 <body>
 <div class="card">
-  <div class="av" id="av"></div>
-  <p class="nm" id="nm"></p>
-  <p class="id" id="oaid">LINE Official Account</p>
-  <div class="st"><span class="sp"></span><span id="h">กำลังเปิด LINE...</span></div>
-  <div class="bar"><i></i></div>
-  <a class="btn" id="btn" href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5 1.1-.5 5.9-3.5 8-6C21.4 14.3 22 12.7 22 11c0-4.4-4.5-8-10-8z"/></svg><span id="bt">เปิดใน LINE</span></a>
-  <p class="ft" id="p">ถ้า LINE ไม่เปิดเอง แตะปุ่มด้านบน<br>ลิงก์นี้พาไปที่ <b id="ft">LINE ของเรา</b> เท่านั้น</p>
+  <div class="av" id="av"><span class="lb"><svg width="28" height="28" viewBox="0 0 24 24" fill="#fff"><path d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5 1.1-.5 5.9-3.5 8-6C21.4 14.3 22 12.7 22 11c0-4.4-4.5-8-10-8z"/></svg></span></div>
+  <p class="nm">โปรดเปิด LINE<br>แล้วดำเนินการต่อ</p>
+  <p class="id"><b id="nm" style="font-weight:500;color:#4b5058"></b> · <span id="oaid">LINE Official Account</span></p>
+  <span id="h" hidden></span>
+  <p class="ft" id="p">ลิงก์นี้พาไปที่ <b id="ft">LINE ของเรา</b> เท่านั้น</p>
 </div>
+<div class="bot"><a class="btn" id="btn" href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff" style="margin-right:8px"><path d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5 1.1-.5 5.9-3.5 8-6C21.4 14.3 22 12.7 22 11c0-4.4-4.5-8-10-8z"/></svg><span id="bt">เปิด LINE</span></a><a class="dl" href="https://line.me/download" rel="noopener">ดาวน์โหลด LINE</a></div>
+
 <script>
 (function(){
   var C = window.LINEWHAT_CONFIG || {}, q = new URLSearchParams(location.search), st = q.get('liff.state');
@@ -49,10 +64,10 @@ a.btn:active{opacity:.85}
   var name = C.BRAND || 'LINE Official', oa = '@' + String(q.get('oa') || C.LINE_OA_ID || '').replace(/^@/,'');
   document.title = name + ' · LINE';
   document.getElementById('nm').textContent = name;
-  document.getElementById('oaid').textContent = 'LINE Official Account' + (oa.length > 1 ? ' · ' + oa : '');
+  document.getElementById('oaid').textContent = (oa.length > 1 ? oa : 'LINE Official Account');
   document.getElementById('ft').textContent = 'LINE ของ ' + name;
   var av = document.getElementById('av');
-  if (C.LOGO_URL) { var im = new Image(); im.alt = ''; im.src = C.LOGO_URL; av.appendChild(im); } else av.textContent = name.trim().charAt(0).toUpperCase();
+  if (C.LOGO_URL) { var im = new Image(); im.alt = ''; im.src = C.LOGO_URL; av.insertBefore(im, av.firstChild); } else av.insertBefore(document.createTextNode(name.trim().charAt(0).toUpperCase()), av.firstChild);
 })();
 </script>
 <script>
