@@ -64,6 +64,7 @@ function doGet(e) {
       id: c.id, name: c.name, pic: c.pic, code: String(c.code || ''), t: Number(c.t),
       friend: String(c.friend) === '1' || c.friend === true, followAt: Number(c.followAt) || 0,
       msg: !!Number(c.lastMsg), lastMsg: Number(c.lastMsg) || 0,
+      clickAt: k ? Number(k.t) : 0,
       u: k ? parse_(k.utm) : parse_(c.utm)
     };
   });

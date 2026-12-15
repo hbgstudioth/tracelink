@@ -239,6 +239,25 @@ details.adv summary::-webkit-details-marker{display:none}
 details.adv summary .vi{transition:transform .25s var(--e)}
 details.adv[open] summary .vi{transform:rotate(90deg)}
 
+/* journey */
+.list .it.big{flex-wrap:wrap;padding:14px 10px;border-bottom:1px solid var(--line);border-radius:0;margin:0 -10px}
+.list .it.big:hover{border-radius:14px}
+.jr{flex-basis:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0 2px 52px;position:relative}
+@media(max-width:600px){.jr{margin-left:0}}
+.js{position:relative;text-align:center;font-size:12.5px;color:var(--mut)}
+.js::before{content:'';position:absolute;top:13px;left:-50%;width:100%;height:3px;background:var(--line);z-index:0}
+.js:first-child::before{display:none}
+.js.on::before{background:linear-gradient(90deg,#8f75ff,#6c4df6);transform-origin:left;animation:grow .6s var(--e) both}
+.jd{position:relative;z-index:1;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;margin:0 auto 4px;background:var(--bg);box-shadow:inset 0 0 0 2px var(--line);font-size:12px;font-weight:600}
+.js.on .jd{background:#6c4df6;color:#fff;box-shadow:none}
+.js.on .jd .vi{width:14px;height:14px;stroke-width:2.6}
+.js.cur .jd{box-shadow:0 0 0 4px color-mix(in srgb,#6c4df6 22%,transparent);animation:pop .4s var(--spring)}
+.js b{display:block;font-weight:500;color:var(--ink)}
+.js:not(.on) b{color:var(--mut);font-weight:400}
+.js small{display:block;font-size:11.5px}
+.jm{display:flex;gap:4px;margin-top:6px}
+.jm i{width:22px;height:5px;border-radius:9px;background:var(--line)}
+.jm i.on{background:#6c4df6}
 /* funnel */
 .fn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
 @media(max-width:900px){.fn{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -584,7 +603,7 @@ V.home = () => {
         : `<div class="empty">${I('link')}<br>ยังไม่มีข้อมูลในช่วงนี้<br><br><button class="btn pri" onclick="go('create')">${I('plus','s')}สร้างลิงก์แรก</button></div>`}</div>
     </section>
     <section class="card" style="--ic:#3f9a72"><div class="ch-h"><h2><span class="hi">${I('users','s')}</span>ลูกค้าล่าสุด</h2><button class="btn sm" onclick="go('customers')">ดูทั้งหมด ${I('chev','s')}</button></div>
-      <div class="list mt">${S.custs.slice().sort((a,b)=>b.t-a.t).slice(0,6).map(custRow).join('') || '<div class="empty">ยังไม่มีลูกค้าในช่วงนี้</div>'}</div></section>
+      <div class="list mt">${S.custs.slice().sort((a,b)=>b.t-a.t).slice(0,6).map(c=>custRow(c,1)).join('') || '<div class="empty">ยังไม่มีลูกค้าในช่วงนี้</div>'}</div></section>
   </div>
   <div class="grid g2 mt anim">
     <section class="card" style="--ic:#e0963a"><div class="ch-h"><h2><span class="hi">${I('star','s')}</span>ลิงก์ที่ได้ลูกค้ามากที่สุด</h2><button class="btn sm" onclick="go('links')">ดูทั้งหมด ${I('chev','s')}</button></div>
@@ -597,14 +616,32 @@ V.home = () => {
   </div>`;
 };
 
-function custRow(c){
-  const l=linkBy(c.code), src=custSource(c), u=c.u||{};
+const clickOf = c => c.clickAt || (c.r ? (DATA.clicks.find(k=>k.c===c.code&&k.r===c.r)||{}).t : 0) || 0;
+function steps(c){
+  const ck=clickOf(c);
+  return [['คลิกลิงก์', c.code ? (ck||c.t) : 0, c.code?'':'ไม่ได้กดลิงก์'], ['เข้า LINE', c.code?c.t:0, c.code?'':'–'],
+          ['เพิ่มเพื่อน', c.friend?(c.followAt||c.t):0, ''], ['ส่งข้อความ', c.msg?(c.lastMsg||c.t):0, '']];
+}
+const stageOf = c => { const st=steps(c); let n=-1; st.forEach((x,i)=>{ if(x[1]) n=i; }); return n; };
+const tShort = t => { const d=new Date(t); return d.toLocaleDateString('th-TH',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}); };
+function journey(c, mini){
+  const st=steps(c), last=stageOf(c);
+  if(mini) return `<div class="jm" title="${st.map(x=>x[0]+(x[1]?' ✓':' ✗')).join(' → ')}">${st.map((x,i)=>`<i class="${x[1]?'on':''} ${i===last?'cur':''}"></i>`).join('')}</div>`;
+  return `<div class="jr">${st.map((x,i)=>`<div class="js ${x[1]?'on':''} ${i===last?'cur':''}">
+    <span class="jd">${x[1]?I('check'):i+1}</span><b>${x[0]}</b><small>${x[1]?tShort(x[1]):(x[2]||(i>last&&last>=0?'ยังไม่ถึง':'–'))}</small></div>`).join('')}</div>`;
+}
+const STAGE_T = ['คลิกแล้ว','เข้า LINE แล้ว','เพิ่มเพื่อนแล้ว','ส่งข้อความแล้ว'];
+function custRow(c, mini){
+  const l=linkBy(c.code), src=custSource(c), u=c.u||{}, last=stageOf(c);
   const ad = isAd(l) ? [u.utm_campaign&&'แคมเปญ: '+u.utm_campaign, u.utm_term&&'ชุดโฆษณา: '+u.utm_term, u.utm_content&&'ครีเอทีฟ: '+u.utm_content].filter(Boolean) : [];
   const sub = !l ? 'เพิ่มเพื่อนเอง ไม่ได้กดลิงก์' : isAd(l) ? 'แอด Meta'+(u.placement?' · '+esc(u.placement):'') : esc(l.place||l.name)+(l.place&&l.name!==l.place?' · '+esc(l.name):'');
-  return `<div class="it"><div class="av">${c.pic?`<img src="${esc(c.pic)}" alt="" loading="lazy">`:esc((c.name||'?').slice(0,1))}</div>
-    <div class="grow"><div class="row" style="gap:8px"><span class="ell" style="font-weight:500">${esc(c.name||'ไม่ทราบชื่อ')}</span>${c.friend?'<span class="chip g">เพิ่มเพื่อนแล้ว</span>':'<span class="chip n">ยังไม่เพิ่มเพื่อน</span>'}${c.msg?'<span class="chip" style="background:var(--warn-s);color:var(--warn)">ส่งข้อความแล้ว</span>':''}</div>
-      <div class="muted ell">${sub}</div>${ad.length?`<div class="muted ell" style="font-size:12px" title="${esc(ad.join(' · '))}">${esc(ad.join(' · '))}</div>`:''}</div>
-    <div style="text-align:right;flex:none">${tag(src)}<div class="muted" style="margin-top:3px">${when(c.t)}</div></div></div>`;
+  const stc = last===3?'g':last===2?'':'n';
+  return `<div class="it ${mini?'':'big'}"><div class="av">${c.pic?`<img src="${esc(c.pic)}" alt="" loading="lazy">`:esc((c.name||'?').slice(0,1))}</div>
+    <div class="grow"><div class="row" style="gap:8px"><span class="ell" style="font-weight:500">${esc(c.name||'ไม่ทราบชื่อ')}</span><span class="chip ${stc}" ${last===3?'':last===2?'':'style="background:var(--warn-s);color:var(--warn)"'}>ถึงขั้น: ${STAGE_T[Math.max(0,last)]}</span></div>
+      <div class="muted ell">${sub}</div>${ad.length&&!mini?`<div class="muted ell" style="font-size:12px" title="${esc(ad.join(' · '))}">${esc(ad.join(' · '))}</div>`:''}
+      ${mini?journey(c,1):''}</div>
+    <div style="text-align:right;flex:none">${tag(src)}<div class="muted" style="margin-top:3px">${when(c.t)}</div></div>
+    ${mini?'':journey(c)}</div>`;
 }
 
 /* ---- create ---- */
@@ -776,23 +813,28 @@ V.campaigns = () => {
       || `<tr><td colspan="6" class="empty">${I('mega')}<br>ยังไม่มีข้อมูล<br><span class="muted">สร้างลิงก์แบบ "ยิงแอด Facebook / Instagram" แล้วใส่ในแอด ข้อมูลจะขึ้นที่นี่</span></td></tr>`}
     </tbody></table></div></section>
   <section class="card" style="--ic:#d9657f"><div class="ch-h"><h2><span class="hi">${I('users','s')}</span>ลูกค้าจากแอดที่เลือก <small>${fmt(fcu.length)} คน</small></h2></div>
-    <div class="list mt">${fcu.sort((a,b)=>b.t-a.t).slice(0,12).map(custRow).join('') || '<div class="empty">ยังไม่มีลูกค้า</div>'}</div></section>
+    <div class="list mt">${fcu.sort((a,b)=>b.t-a.t).slice(0,12).map(c=>custRow(c)).join('') || '<div class="empty">ยังไม่มีลูกค้า</div>'}</div></section>
   </div>`;
 };
 
 /* ---- customers ---- */
-let CQ='', CS='';
+let CQ='', CS='', CG='';
 V.customers = () => {
   const base = DATA.customers.filter(c=>inR(c.t));
-  const list = base.filter(c=>(!CS||custSource(c)===CS)&&(!CQ||((c.name||'')+((linkBy(c.code)||{}).name||'')+JSON.stringify(c.u||{})).toLowerCase().includes(CQ.toLowerCase()))).sort((a,b)=>b.t-a.t);
+  const stg = [['','ทุกขั้น'],['3','ส่งข้อความแล้ว'],['2','เพิ่มเพื่อน ยังไม่ทัก'],['1','เข้า LINE แต่ยังไม่เพิ่มเพื่อน']];
+  const list = base.filter(c=>(!CS||custSource(c)===CS)&&(CG===''||String(stageOf(c))===CG)&&(!CQ||((c.name||'')+((linkBy(c.code)||{}).name||'')+JSON.stringify(c.u||{})).toLowerCase().includes(CQ.toLowerCase()))).sort((a,b)=>b.t-a.t);
   const used = [...new Set(base.map(custSource))];
+  const cnt = k => base.filter(c=>(!CS||custSource(c)===CS)&&(k===''||String(stageOf(c))===k)).length;
+  const anon = DATA.clicks.filter(c=>inR(c.t)).length - base.filter(c=>c.code).length;
   return `
-  <div class="row between" style="margin-bottom:16px">${rangeSeg()}</div>
+  <div class="row between" style="margin-bottom:16px">${rangeSeg()}
+    <div class="seg"><button class="${!CS?'on':''}" onclick="CS='';render()">ทุกช่องทาง</button>${used.map(k=>`<button class="${CS===k?'on':''}" onclick="CS='${k}';render()">${srcOf(k).name}</button>`).join('')}</div></div>
   <section class="card anim">
-    <div class="row">${searchBox(CQ,'ค้นหาชื่อลูกค้า ลิงก์ หรือแคมเปญ...','CQ')}
-      <div class="seg"><button class="${!CS?'on':''}" onclick="CS='';render()">ทั้งหมด ${base.length}</button>${used.map(k=>`<button class="${CS===k?'on':''}" onclick="CS='${k}';render()">${srcOf(k).name}</button>`).join('')}</div></div>
-    <div class="list mt">${list.slice(0,300).map(custRow).join('') || '<div class="empty">ไม่พบลูกค้า</div>'}</div>
-    ${list.length>300?`<p class="muted mt">แสดง 300 คนล่าสุดจาก ${fmt(list.length)} คน</p>`:''}
+    <div class="row">${searchBox(CQ,'ค้นหาชื่อลูกค้า แคมเปญ หรือครีเอทีฟ...','CQ')}
+      <div class="seg">${stg.map(([k,t])=>`<button class="${CG===k?'on':''}" onclick="CG='${k}';render()">${t} <b style="opacity:.6;font-weight:500">${cnt(k)}</b></button>`).join('')}</div></div>
+    ${anon>0?`<p class="muted mt">อีก ${fmt(anon)} คลิก กดลิงก์แล้วแต่ไม่ได้เปิด LINE จึงยังไม่รู้ว่าเป็นใคร (นับรวมอยู่ในขั้น "คลิกลิงก์" ของกราฟ)</p>`:''}
+    <div class="list mt">${list.slice(0,200).map(c=>custRow(c)).join('') || '<div class="empty">ไม่พบลูกค้า</div>'}</div>
+    ${list.length>200?`<p class="muted mt">แสดง 200 คนล่าสุดจาก ${fmt(list.length)} คน</p>`:''}
   </section>`;
 };
 
