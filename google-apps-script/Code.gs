@@ -81,7 +81,8 @@ function doGet(e) {
     return {
       id: c.id, name: c.name, pic: c.pic, code: String(c.code || ''), t: Number(c.t),
       friend: String(c.friend) === '1' || c.friend === true, followAt: Number(c.followAt) || 0,
-      msg: !!Number(c.lastMsg), lastMsg: Number(c.lastMsg) || 0,
+      // นับว่า "ส่งข้อความ" เฉพาะข้อความที่ส่งหลังกดลิงก์ (ข้อความเก่าก่อนกดลิงก์ไม่นับ)
+      msg: !!Number(c.lastMsg) && (!k || Number(c.lastMsg) >= Number(k.t)), lastMsg: Number(c.lastMsg) || 0,
       clickAt: k ? Number(k.t) : 0, acc: String(c.acc || ''), g: k ? parse_(k.geo) : {},
       u: k ? parse_(k.utm) : parse_(c.utm)
     };
