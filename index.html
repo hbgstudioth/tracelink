@@ -315,6 +315,10 @@ details.adv[open] summary .vi{transform:rotate(90deg)}
 .ibx-r .jr{flex-direction:column;gap:6px}.ibx-r .js{flex-direction:row;justify-content:flex-start;text-align:left;gap:8px}
 @media(max-width:1380px){ .ibx{grid-template-columns:300px minmax(0,1fr)} .ibx-r{display:none} }
 @media(max-width:900px){ .ibx{grid-template-columns:1fr;height:auto} .ibx-l{border-right:0;max-height:360px} }
+.setup{list-style:none;padding:0;margin:16px 0 0;display:flex;flex-direction:column;gap:10px}
+.setup li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--sf2)}
+.setup li>span{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--bg);font-weight:600;color:var(--vio-d);flex:none;box-shadow:inset 0 0 0 1px var(--line)}
+.setup li.ok>span{background:#2f9e6e;color:#fff;box-shadow:none}.setup b{font-weight:600}
 .cc-chat{align-self:flex-start;margin-top:-2px}
 .ch{display:flex;flex-direction:column;gap:12px;text-align:left}
 .ch-h{display:flex;align-items:center;gap:11px}
@@ -633,7 +637,9 @@ body.sb-min .sb{overflow:visible}
    Line what · ลูกค้าที่ทัก LINE มาจากไหน
    ========================================================= */
 const CFG = Object.assign({BRAND:'',LINE_OA_ID:'',API_URL:'',SITE_URL:'',DEFAULT_MESSAGE:'สวัสดีค่ะ สนใจสอบถามข้อมูล'}, window.LINEWHAT_CONFIG||{});
-const DEMO = !CFG.API_URL;
+// โหมดตัวอย่าง (ข้อมูลสมมติ) เปิดเฉพาะเมื่อ DEMO:true ใน config.js หรือเปิดด้วย ?demo=1
+const DEMO = !!CFG.DEMO || /[?&]demo=1\b/.test(location.search);
+const NEEDSETUP = !DEMO && !CFG.API_URL;
 const DAY = 864e5;
 const $ = id => document.getElementById(id);
 const I = (n,c='') => `<svg class="vi ${c}"><use href="#i-${n}"/></svg>`;
@@ -735,6 +741,7 @@ const Store = {
       if(extra.length){ RAW.clicks.push(...extra); localStorage.lw_demo_clicks='[]'; this.saveDemo(); }
       applyAcc(); return;
     }
+    if(NEEDSETUP){ RAW={links:[],clicks:[],customers:[],accounts:[]}; applyAcc(); return; }
     const r = await fetch(CFG.API_URL+'?action=all&key='+encodeURIComponent(adminKey()));
     const j = await r.json(); if(j.error) throw new Error(j.error);
     RAW = {links:j.links||[], clicks:(j.clicks||[]).map(c=>Array.isArray(c)?{c:c[0],t:c[1],u:{utm_campaign:c[2]||'',utm_content:c[3]||'',utm_term:c[4]||''},g:{rg:c[5]||'',cc:c[6]||''}}:c), customers:j.customers||[], accounts:j.accounts||[]};
@@ -743,6 +750,7 @@ const Store = {
   // โหมดตัวอย่าง: ถ้าเบราว์เซอร์เก็บไม่พอ ก็ทำงานต่อในหน่วยความจำได้ ไม่ให้สร้างลิงก์ล้ม
   saveDemo(){ try{ localStorage.lw_demo9 = JSON.stringify(RAW); }catch(e){ RAW._mem=true; try{ localStorage.removeItem('lw_demo9'); }catch(_){} } },
   async post(body){
+    if(!CFG.API_URL) throw new Error('ยังไม่ได้ใส่ API_URL ใน config.js');
     const r = await fetch(CFG.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,key:adminKey()})});
     const j = await r.json(); if(j.error) throw new Error(j.error); return j;
   },
@@ -1502,7 +1510,7 @@ V.settings = () => `
       <div><b>3</b>พาไปหน้าเพิ่มเพื่อน → LINE แจ้งระบบว่าเพิ่มแล้ว → รู้ว่าคนนี้มาจากตำแหน่ง แคมเปญ ชุดโฆษณา ครีเอทีฟไหน</div></div></section>
   <section class="card" style="--ic:#3f9a72"><h2><span class="hi">${I('shield','s')}</span>ค่าปัจจุบัน <small>แก้ได้ที่ไฟล์ config.js</small></h2>
     <dl class="kv mt">
-      <dt>สถานะ</dt><dd>${DEMO?'<span class="chip" style="background:var(--warn-s);color:var(--warn)">โหมดตัวอย่าง</span> ยังไม่ได้ใส่ API_URL ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น':'<span class="chip g">เชื่อมต่อแล้ว</span> Google Sheets'}</dd>
+      <dt>สถานะ</dt><dd>${NEEDSETUP?'<span class="chip" style="background:var(--bad-s);color:var(--bad)">ยังไม่ได้เชื่อมต่อ</span> ใส่ API_URL ใน config.js ก่อน':DEMO?'<span class="chip" style="background:var(--warn-s);color:var(--warn)">โหมดตัวอย่าง</span> ข้อมูลสมมติ เก็บในเบราว์เซอร์นี้เท่านั้น':'<span class="chip g">เชื่อมต่อแล้ว</span> Google Sheets'}</dd>
       <dt>ชื่อธุรกิจ</dt><dd>${esc(CFG.BRAND)||'–'}</dd>
       <dt>LIFF Endpoint URL ${tip('ใส่ค่านี้ตอนสร้าง LIFF ของทุกบัญชี (ใช้ค่าเดียวกันได้ทุกบัญชี)','l')}</dt><dd class="code">${esc(baseUrl())}liff.html</dd>
       <dt>ลิงก์จะหน้าตาแบบนี้</dt><dd class="code">${esc(baseUrl())}line/?ab12cd</dd>
@@ -1637,7 +1645,7 @@ function render(quiet){
   if(!V[VIEW]) VIEW='home';
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===VIEW));
   $('ttl').textContent=TITLES[VIEW][0]; $('ttlSub').textContent=TITLES[VIEW][1];
-  const app=$('app'); app.innerHTML = V[VIEW]();
+  const app=$('app'); app.innerHTML = NEEDSETUP && VIEW!=='settings' ? setupView() : V[VIEW]();
   // เปลี่ยนหน้าเท่านั้นถึงมีแอนิเมชัน ส่วนกดตัวกรอง/พิมพ์ จะไม่กระพริบ
   const changed = LASTV!==VIEW; LASTV=VIEW;
   if(quiet || !changed) app.querySelectorAll('.anim').forEach(e=>e.classList.remove('anim'));
@@ -1662,8 +1670,26 @@ function setTheme(t){ document.documentElement.dataset.theme=t; localStorage.lw_
 $('thm').onclick = e => { const b=e.target.closest('button'); if(b) setTheme(b.dataset.t); };
 setTheme(localStorage.lw_theme||'light');
 
+
+/* หน้าตั้งค่าครั้งแรก: แสดงเมื่อยังไม่ได้ใส่ API_URL (และไม่ได้เปิดโหมดตัวอย่าง) */
+function setupView(){
+  const st=[
+    ['เปิด GitHub Pages','Settings → Pages → Deploy from branch: main / root', true],
+    ['สร้างหลังบ้าน Google Sheets + Apps Script','วางโค้ด Code.gs → รัน setup() → จด ADMIN_KEY → Deploy เป็นเว็บแอป (ทุกคน)', !!CFG.API_URL],
+    ['ใส่ Channel access token ของ LINE OA','Apps Script → Project settings → Script properties: LINE_CHANNEL_TOKEN', false],
+    ['ตั้ง Webhook ใน LINE Developers','Webhook URL = URL /exec ของ Apps Script และเปิด Use webhook', false],
+    ['สร้าง LIFF (Provider เดียวกับ OA)','Endpoint: '+baseUrl()+'liff.html · Scope: profile, openid · Add friend: Aggressive', !!CFG.LIFF_ID],
+    ['แก้ config.js แล้วอัปขึ้น GitHub','API_URL, LIFF_ID (และ SITE_URL ถ้ามีโดเมนเอง)', !!CFG.API_URL],
+    ['ใส่ ADMIN_KEY ในหน้าตั้งค่า','เมนูตั้งค่า → รหัสผู้ดูแล', !!adminKey()]];
+  return `<section class="card anim" style="max-width:860px;margin:0 auto">
+    <h2><span class="hi">${I('cog','s')}</span>ตั้งค่าให้ใช้งานจริง</h2>
+    <p class="muted">ยังไม่ได้เชื่อมกับหลังบ้าน (API_URL ใน config.js ว่างอยู่) ทำตามขั้นตอนด้านล่าง ใช้เวลาประมาณ 20–30 นาที ดูรายละเอียดทุกขั้นใน README.md</p>
+    <ol class="setup">${st.map(([t,d,ok],i)=>`<li class="${ok?'ok':''}"><span>${ok?I('check','s'):i+1}</span><div><b>${t}</b><div class="muted">${esc(d)}</div></div></li>`).join('')}</ol>
+    <div class="row mt"><a class="btn" href="?demo=1#home">${I('chart','s')}ดูโหมดตัวอย่าง (ข้อมูลสมมติ)</a><button class="btn" onclick="go('settings')">${I('cog','s')}ไปหน้าตั้งค่า</button></div>
+  </section>`;
+}
 async function boot(){
-  $('modeBadge').className='mode '+(DEMO?'demo':'live'); $('modeBadge').innerHTML='<i></i>'+(DEMO?'โหมดตัวอย่าง':'เชื่อมต่อแล้ว');
+  $('modeBadge').className='mode '+(DEMO||NEEDSETUP?'demo':'live'); $('modeBadge').innerHTML='<i></i>'+(DEMO?'โหมดตัวอย่าง':NEEDSETUP?'ยังไม่ได้เชื่อมต่อ':'เชื่อมต่อแล้ว');
   if(CFG.BRAND) $('brand').textContent=CFG.BRAND;
   $('app').innerHTML='<div class="grid g4">'+'<div class="card"><div class="skel" style="width:50%"></div><div class="skel" style="height:30px;margin-top:14px"></div></div>'.repeat(4)+'</div>';
   try{ await Store.load(); render(); }

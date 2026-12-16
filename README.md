@@ -12,9 +12,9 @@
 | `config.js` | ตั้งค่าที่เดียว: LINE OA ID, API_URL, ชื่อธุรกิจ |
 | `google-apps-script/Code.gs` | หลังบ้านฟรี เก็บข้อมูลใน Google Sheets + รับ Webhook จาก LINE |
 
-## ลองเล่นก่อน (ไม่ต้องตั้งค่าอะไร)
-อัพ `index.html`, `go.html`, `config.js` ขึ้นเว็บโฮสต์ไหนก็ได้ (Netlify, Vercel, GitHub Pages, cPanel) แล้วเปิด `index.html`
-ระบบจะขึ้น "โหมดตัวอย่าง" พร้อมข้อมูลสมมติให้กดดู
+## โหมดตัวอย่าง (ข้อมูลสมมติ)
+เว็บจริงจะไม่แสดงข้อมูลสมมติแล้ว ถ้ายังไม่ได้ใส่ `API_URL` จะขึ้นหน้า **ตั้งค่าให้ใช้งานจริง** พร้อมขั้นตอน
+อยากเปิดดูข้อมูลสมมติ ให้ต่อท้ายลิงก์ด้วย `?demo=1` เช่น `https://hbgstudioth.github.io/linewhat/?demo=1` หรือตั้ง `DEMO: true` ใน `config.js`
 
 > อัพกับ GitHub Pages ได้เลย: Settings → Pages → Deploy from branch `main` / root แล้วเปิด `https://<user>.github.io/linewhat/`
 
@@ -23,7 +23,7 @@
 ### 1) ทำหลังบ้านใน Google Sheets
 1. สร้าง Google Sheet ใหม่ 1 ไฟล์
 2. เมนู **ส่วนขยาย → Apps Script** แล้ววางโค้ดจาก `Code.gs` ทับทั้งหมด กดบันทึก
-3. เลือกฟังก์ชัน `setup` แล้วกด **เรียกใช้** (อนุญาตสิทธิ์ตามที่ Google ถาม) ระบบจะสร้างชีต `links`, `clicks`, `customers` และแสดง **ADMIN_KEY** ในบันทึก (จดไว้)
+3. เลือกฟังก์ชัน `setup` แล้วกด **เรียกใช้** (อนุญาตสิทธิ์ตามที่ Google ถาม) ระบบจะสร้างชีต `links`, `clicks`, `customers`, `accounts`, `chats` และแสดง **ADMIN_KEY** ในบันทึก (จดไว้)
 4. ไปที่ **การตั้งค่าโปรเจกต์ (รูปเฟือง) → คุณสมบัติของสคริปต์** เพิ่ม
    - `LINE_CHANNEL_TOKEN` = Channel access token จาก LINE Developers (Messaging API ของ OA)
 5. กด **การทำให้ใช้งานได้ → การทำให้ใช้งานได้รายการใหม่ → เว็บแอป**
