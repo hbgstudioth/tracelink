@@ -18,7 +18,7 @@ window.LINEWHAT_CONFIG = {
 
   // URL ของ Google Apps Script (ดูวิธีทำใน README.md)
   // ถ้าเว้นว่างไว้ ระบบจะขึ้นหน้า "ตั้งค่าให้ใช้งานจริง"
-  API_URL: "",
+  API_URL: "https://script.google.com/macros/s/AKfycbyZzWTVcSx7DTv-afap4dBBrJsCYEHVo2NB0WPIX24i0XKcMmV_SVCQ8pKsKTkfuxZO/exec",
 
   // ที่อยู่เว็บที่อัพไฟล์ระบบนี้ไว้ (ลงท้ายด้วย /) เช่น "https://track.example.com/"
   // เว้นว่างได้ ระบบจะใช้ที่อยู่ปัจจุบันให้อัตโนมัติ
