@@ -6,6 +6,9 @@
  *   ADMIN_KEY            = รหัสผู้ดูแล (ตั้งเองให้เดายาก)
  *   LINE_CHANNEL_TOKEN   = Channel access token ของ LINE OA (Messaging API) ใช้ดึงชื่อ/รูปลูกค้าตอนเพิ่มเพื่อน
  *   TOKEN_<รหัสบัญชี>      = (ถ้าใช้หลายบัญชี LINE) token ของแต่ละ OA เช่น TOKEN_a1b2c ถ้าไม่ใส่จะใช้ LINE_CHANNEL_TOKEN
+ *   FORWARD_WEBHOOK_URL  = (ถ้ามีระบบเดิมที่ใช้ Webhook ของ OA นี้อยู่แล้ว) URL ของระบบเดิม Trace Link จะส่งต่อให้ทุก event
+ *   LINE_CHANNEL_SECRET  = Channel secret ใช้เซ็นข้อความที่ส่งต่อ (จำเป็นเมื่อใช้ FORWARD_WEBHOOK_URL)
+ *   FORWARD_KEY          = รหัสลับ แล้วต่อท้าย Webhook URL ใน LINE ด้วย ?fk=รหัสนี้ (หรือ &fk= ถ้ามี ?acc= อยู่แล้ว)
  *
  * หลายบัญชี LINE: เพิ่มบัญชีได้ที่หน้า "ตั้งค่า" ของ Trace Link แล้วนำ Webhook URL ของแต่ละบัญชี
  * (ลงท้ายด้วย ?acc=รหัสบัญชี) ไปใส่ใน LINE Developers > Messaging API ของ OA บัญชีนั้น
@@ -95,7 +98,12 @@ function doPost(e) {
   let body = {};
   try { body = JSON.parse(e.postData.contents || '{}'); } catch (err) { return json_({ error: 'bad json' }); }
 
-  if (Array.isArray(body.events)) { const acc = acc_((e.parameter || {}).acc); body.events.forEach(ev => handleLineEvent_(ev, acc)); return json_({ ok: true }); }
+  if (Array.isArray(body.events)) {
+    const prm = e.parameter || {}, acc = acc_(prm.acc);
+    forwardWebhook_(e.postData.contents || '', acc, prm.fk);
+    body.events.forEach(ev => handleLineEvent_(ev, acc));
+    return json_({ ok: true });
+  }
 
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
@@ -179,8 +187,29 @@ function doPost(e) {
   }
 }
 
+/* ---------- ส่งต่อ Webhook ไประบบอื่นที่ใช้ LINE OA เดียวกัน ----------
+ * LINE ให้ใส่ Webhook ได้ 1 URL ต่อ OA ถ้ามีระบบเดิม (เช่น บอทส่งรายงานเข้ากลุ่ม) ให้ Trace Link รับก่อนแล้วส่งต่อ
+ *   FORWARD_WEBHOOK_URL = URL ของระบบเดิม (หลาย URL คั่นด้วย ,)  ใช้หลายบัญชีได้ด้วย FORWARD_<รหัสบัญชี>
+ *   LINE_CHANNEL_SECRET = Channel secret ใช้เซ็นข้อความใหม่ ให้ระบบเดิมตรวจลายเซ็นผ่าน  (หลายบัญชี: SECRET_<รหัสบัญชี>)
+ *   FORWARD_KEY         = รหัสลับที่ต่อท้าย Webhook URL เป็น &fk=... กันคนอื่นยิงข้อมูลปลอมผ่าน Trace Link ไปยังระบบเดิม
+ */
+function forwardWebhook_(raw, acc, fk) {
+  const urls = String(PROPS.getProperty('FORWARD_' + acc) || PROPS.getProperty('FORWARD_WEBHOOK_URL') || '').split(',').map(x => x.trim()).filter(x => /^https:\/\//.test(x));
+  if (!urls.length || !raw) return;
+  const key = PROPS.getProperty('FORWARD_KEY');
+  if (!key || String(fk || '') !== key) return;   // ไม่มีรหัสหรือรหัสไม่ตรง = ไม่ส่งต่อ
+  const secret = PROPS.getProperty('SECRET_' + acc) || PROPS.getProperty('LINE_CHANNEL_SECRET');
+  if (!secret) return;
+  const sig = Utilities.base64Encode(Utilities.computeHmacSha256Signature(Utilities.newBlob(raw).getBytes(), Utilities.newBlob(secret).getBytes()));
+  try {
+    UrlFetchApp.fetchAll(urls.map(url => ({ url, method: 'post', contentType: 'application/json; charset=utf-8', payload: raw, headers: { 'x-line-signature': sig }, muteHttpExceptions: true, followRedirects: false })));
+  } catch (err) { console.warn('forward failed', err); }
+}
+
 /* ---------- event จาก LINE ---------- */
 function handleLineEvent_(ev, acc) {
+  // ข้อความในกลุ่ม/ห้องแชท ไม่ใช่ลูกค้า ข้ามไป (ระบบเดิมได้รับผ่านการส่งต่อแล้ว)
+  if (!ev.source || ev.source.type !== 'user') return;
   const uid = ev.source && ev.source.userId;
   if (!uid || ['follow', 'unfollow', 'message'].indexOf(ev.type) < 0) return;
 
