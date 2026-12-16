@@ -14,7 +14,7 @@
 
 ## โหมดตัวอย่าง (ข้อมูลสมมติ)
 เว็บจริงจะไม่แสดงข้อมูลสมมติแล้ว ถ้ายังไม่ได้ใส่ `API_URL` จะขึ้นหน้า **ตั้งค่าให้ใช้งานจริง** พร้อมขั้นตอน
-อยากเปิดดูข้อมูลสมมติ ให้ต่อท้ายลิงก์ด้วย `?demo=1` เช่น `https://hbgstudioth.github.io/linewhat/?demo=1` หรือตั้ง `DEMO: true` ใน `config.js`
+อยากเปิดดูข้อมูลสมมติ ให้ต่อท้ายลิงก์ด้วย `?demo=1` เช่น `https://hbgstudioth.github.io/tracelink/?demo=1` หรือตั้ง `DEMO: true` ใน `config.js`
 
 > อัพกับ GitHub Pages ได้เลย: Settings → Pages → Deploy from branch `main` / root แล้วเปิด `https://<user>.github.io/linewhat/`
 
@@ -62,7 +62,7 @@ SITE_URL: "https://ที่อยู่เว็บที่อัพไฟล�
 2. สร้าง Channel แบบ **LINE Login** (หรือใช้ตัวที่มีอยู่ถ้าอยู่ Provider เดียวกัน) → แท็บ **LINE Official Account** (Linked OA / Add friend option) เลือก OA ของคุณ
 3. แท็บ **LIFF → Add**
    - Size: **Full**
-   - Endpoint URL: `https://<เว็บของคุณ>/liff.html` (เช่น `https://hbgstudioth.github.io/linewhat/liff.html`)
+   - Endpoint URL: `https://<เว็บของคุณ>/liff.html` (เช่น `https://hbgstudioth.github.io/tracelink/liff.html`)
    - Scopes: `profile`, `openid`
    - Add friend option: **On (Aggressive)**
 4. คัดลอก **LIFF ID** ใส่ใน `config.js` ช่อง `LIFF_ID`
