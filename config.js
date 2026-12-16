@@ -14,7 +14,7 @@ window.LINEWHAT_CONFIG = {
   // LIFF ID (จาก LINE Developers > LINE Login channel > LIFF) ใช้เก็บชื่อ/รูป/ID ลูกค้าก่อนพาไปเพิ่มเพื่อน
   // ต้องสร้าง LINE Login channel ใต้ Provider เดียวกับ LINE OA ไม่งั้นจะจับคู่ลูกค้ากับ OA ไม่ได้
   // ถ้าเว้นว่าง ลิงก์จะพาไปเพิ่มเพื่อนตรงๆ และนับได้แค่คลิก
-  LIFF_ID: "",
+  LIFF_ID: "2013218456-rMvfaucC",
 
   // URL ของ Google Apps Script (ดูวิธีทำใน README.md)
   // ถ้าเว้นว่างไว้ ระบบจะขึ้นหน้า "ตั้งค่าให้ใช้งานจริง"
