@@ -1,5 +1,5 @@
 /**
- * Line what · หลังบ้าน (Google Sheets + LIFF + LINE Webhook)
+ * Trace Link · หลังบ้าน (Google Sheets + LIFF + LINE Webhook)
  * วางโค้ดนี้ใน Google Sheet > ส่วนขยาย > Apps Script
  *
  * ตั้งค่าใน "การตั้งค่าโปรเจกต์ > คุณสมบัติของสคริปต์" (Script properties):
@@ -7,7 +7,7 @@
  *   LINE_CHANNEL_TOKEN   = Channel access token ของ LINE OA (Messaging API) ใช้ดึงชื่อ/รูปลูกค้าตอนเพิ่มเพื่อน
  *   TOKEN_<รหัสบัญชี>      = (ถ้าใช้หลายบัญชี LINE) token ของแต่ละ OA เช่น TOKEN_a1b2c ถ้าไม่ใส่จะใช้ LINE_CHANNEL_TOKEN
  *
- * หลายบัญชี LINE: เพิ่มบัญชีได้ที่หน้า "ตั้งค่า" ของ Line what แล้วนำ Webhook URL ของแต่ละบัญชี
+ * หลายบัญชี LINE: เพิ่มบัญชีได้ที่หน้า "ตั้งค่า" ของ Trace Link แล้วนำ Webhook URL ของแต่ละบัญชี
  * (ลงท้ายด้วย ?acc=รหัสบัญชี) ไปใส่ใน LINE Developers > Messaging API ของ OA บัญชีนั้น
  *
  * ข้อมูลไหลแบบนี้
@@ -22,7 +22,7 @@ const SHEETS = {
   clicks:    ['code', 't', 'r', 'utm_campaign', 'utm_content', 'utm', 'ref', 'ua', 'acc', 'geo'],
   customers: ['id', 'name', 'pic', 'code', 't', 'lastMsg', 'r', 'friend', 'followAt', 'utm', 'acc'],
   accounts:  ['id', 'name', 'oa', 'liff'],
-  chats:     ['t', 'acc', 'uid', 'f', 'k', 'x']   // f: u = ลูกค้า, a = แอดมิน (ตอบผ่าน Line what)
+  chats:     ['t', 'acc', 'uid', 'f', 'k', 'x']   // f: u = ลูกค้า, a = แอดมิน (ตอบผ่าน Trace Link)
 };
 const COL = {}; Object.keys(SHEETS).forEach(s => { COL[s] = {}; SHEETS[s].forEach((h, i) => COL[s][h] = i + 1); });
 
@@ -61,7 +61,7 @@ function findRow_(sh, id) {
 /* ---------- GET: ข้อมูลทั้งหมดให้หน้า Dashboard ---------- */
 function doGet(e) {
   const p = e.parameter || {};
-  if (p.action !== 'all') return json_({ ok: true, app: 'Line what' });
+  if (p.action !== 'all') return json_({ ok: true, app: 'Trace Link' });
   if (!isAdmin_(p.key)) return json_({ error: 'รหัสผู้ดูแลไม่ถูกต้อง' });
 
   const links = rows_('links').filter(l => !l.deleted).map(l => ({
@@ -110,7 +110,7 @@ function doPost(e) {
         return json_({ ok: true });
       }
       case 'sendMsg': {
-        // แอดมินตอบลูกค้าจาก Line what → ส่งด้วย Messaging API (push) และเก็บลงชีต chats
+        // แอดมินตอบลูกค้าจาก Trace Link → ส่งด้วย Messaging API (push) และเก็บลงชีต chats
         if (!isAdmin_(body.key)) return json_({ error: 'รหัสผู้ดูแลไม่ถูกต้อง' });
         const uid = String(body.uid || ''), acc = acc_(body.acc), text = String(body.text || '').trim().slice(0, 2000);
         if (!/^U[0-9a-f]{32}$/.test(uid) || !text) return json_({ error: 'ข้อมูลไม่ครบ' });
