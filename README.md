@@ -39,7 +39,7 @@
 
 ### 3) แก้ `config.js`
 ```js
-LINE_OA_ID: "@127wtfmz",
+LINE_OA_ID: "@872ulley",
 LIFF_ID: "2000000000-xxxxxxxx",
 API_URL: "https://script.google.com/macros/s/xxxx/exec",
 SITE_URL: "https://ที่อยู่เว็บที่อัพไฟล์/",

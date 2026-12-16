@@ -9,7 +9,7 @@ window.LINEWHAT_CONFIG = {
   LOGO_URL: "",
 
   // LINE OA ID (มี @ นำหน้า) เช่น "@127wtfmz"
-  LINE_OA_ID: "@127wtfmz",
+  LINE_OA_ID: "@872ulley",
 
   // LIFF ID (จาก LINE Developers > LINE Login channel > LIFF) ใช้เก็บชื่อ/รูป/ID ลูกค้าก่อนพาไปเพิ่มเพื่อน
   // ต้องสร้าง LINE Login channel ใต้ Provider เดียวกับ LINE OA ไม่งั้นจะจับคู่ลูกค้ากับ OA ไม่ได้
