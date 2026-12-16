@@ -62,13 +62,14 @@ body.slow .bot{display:flex}
 (function(){
   var C = window.LINEWHAT_CONFIG || {}, q = new URLSearchParams(location.search), st = q.get('liff.state');
   if (st) { try { new URLSearchParams(st.replace(/^[^?]*\?/,'')).forEach(function(v,k){ if(!q.has(k)) q.set(k,v); }); } catch(e){} }
-  var name = C.BRAND || 'LINE Official', oa = '@' + String(q.get('oa') || C.LINE_OA_ID || '').replace(/^@/,'');
+  var oa = '@' + String(q.get('oa') || C.LINE_OA_ID || '').replace(/^@/,'');
+  var name = C.BRAND || (oa.length > 1 ? oa : 'LINE Official Account');
   document.title = name + ' · LINE';
   document.getElementById('nm').textContent = name;
-  document.getElementById('oaid').textContent = (oa.length > 1 ? oa : 'LINE Official Account');
+  document.getElementById('oaid').textContent = C.BRAND && oa.length > 1 ? oa : 'LINE Official Account';
   document.getElementById('ft').textContent = 'LINE ของ ' + name;
   var av = document.getElementById('av');
-  if (C.LOGO_URL) { var im = new Image(); im.alt = ''; im.src = C.LOGO_URL; av.insertBefore(im, av.firstChild); } else av.insertBefore(document.createTextNode(name.trim().charAt(0).toUpperCase()), av.firstChild);
+  if (C.LOGO_URL) { var im = new Image(); im.alt = ''; im.src = C.LOGO_URL; av.insertBefore(im, av.firstChild); } else av.insertBefore(document.createTextNode(name.trim().replace(/^@/,'').charAt(0).toUpperCase()), av.firstChild);
 })();
 </script>
 <script>

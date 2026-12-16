@@ -46,13 +46,14 @@ a.btn:active{opacity:.85}
 (function(){
   var C = window.LINEWHAT_CONFIG || {}, q = new URLSearchParams(location.search), st = q.get('liff.state');
   if (st) { try { new URLSearchParams(st.replace(/^[^?]*\?/,'')).forEach(function(v,k){ if(!q.has(k)) q.set(k,v); }); } catch(e){} }
-  var name = C.BRAND || 'LINE Official', oa = '@' + String(q.get('oa') || C.LINE_OA_ID || '').replace(/^@/,'');
+  var oa = '@' + String(q.get('oa') || C.LINE_OA_ID || '').replace(/^@/,'');
+  var name = C.BRAND || (oa.length > 1 ? oa : 'LINE Official Account');
   document.title = name + ' · LINE';
   document.getElementById('nm').textContent = name;
   document.getElementById('oaid').textContent = 'LINE Official Account' + (oa.length > 1 ? ' · ' + oa : '');
   document.getElementById('ft').textContent = 'LINE ของ ' + name;
   var av = document.getElementById('av');
-  if (C.LOGO_URL) { var im = new Image(); im.alt = ''; im.src = C.LOGO_URL; av.appendChild(im); } else av.textContent = name.trim().charAt(0).toUpperCase();
+  if (C.LOGO_URL) { var im = new Image(); im.alt = ''; im.src = C.LOGO_URL; av.appendChild(im); } else av.textContent = name.trim().replace(/^@/,'').charAt(0).toUpperCase();
 })();
 </script>
 <script>

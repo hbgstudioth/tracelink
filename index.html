@@ -816,7 +816,7 @@ function seedDemo(){
       customers.push({id:'U'+rc()+rc()+rc(),name:pick(names),pic:'',code:l.code,r,u,g,t:tt,friend:fr,followAt:fr?tt+2e4:0,msg:mg,lastMsg:mg?tt+9e4:0}); } } });
   for(let k=0;k<9;k++){ const t=now-Math.floor(rnd()*30*DAY), mg=rnd()<.6; customers.push({id:'U'+rc()+rc(),name:pick(names),pic:'',code:'',t,friend:true,followAt:t,msg:mg,lastMsg:mg?t+6e4:0}); }
   // บัญชีที่ 2 (ตัวอย่าง): ย้ายลิงก์โพสต์โปรจมูก และหน้าโปร Flash Sale ไปไว้บัญชีนี้
-  const accounts=[{id:'main',name:CFG.BRAND||'ONE Clinic',oa:CFG.LINE_OA_ID||'@127wtfmz',liff:CFG.LIFF_ID||''},{id:'acc2',name:'บัญชีที่ 2 (ตัวอย่าง)',oa:'@example2',liff:''}];
+  const accounts=[{id:'main',name:CFG.BRAND||'บัญชีหลัก',oa:CFG.LINE_OA_ID||'@yourshop',liff:CFG.LIFF_ID||''},{id:'acc2',name:'บัญชีที่ 2 (ตัวอย่าง)',oa:'@example2',liff:''}];
   links.forEach((l,i)=>{ l.acc=[4,6].includes(i)?'acc2':'main'; });
   customers.forEach((c,i)=>{ if(!c.code) c.acc=i%3?'main':'acc2'; });
   const d={links,clicks,customers,accounts}; try{['lw_demo6','lw_demo7','lw_demo8'].forEach(k=>localStorage.removeItem(k));localStorage.lw_demo9=JSON.stringify(d);}catch(e){d._mem=true;} return d;
@@ -1545,7 +1545,7 @@ function editAcc(id){
   $('modalBox').style.maxWidth='460px';
   $('modalBox').innerHTML=`<h2 style="color:var(--navy);text-align:left">${id?'แก้ไขบัญชี LINE':'เพิ่มบัญชี LINE'}</h2>
     <div style="text-align:left">
-    <label class="lbl mt">ชื่อที่จะแสดง</label><input class="inp" id="aName" value="${esc(a.name)}" placeholder="เช่น ONE Clinic สาขาสยาม">
+    <label class="lbl mt">ชื่อที่จะแสดง</label><input class="inp" id="aName" value="${esc(a.name)}" placeholder="เช่น บัญชีหลัก, สาขาสยาม">
     <label class="lbl mt">LINE OA ID (มี @ นำหน้า)</label><input class="inp" id="aOA" value="${esc(a.oa)}" placeholder="@127wtfmz">
     <label class="lbl mt">LIFF ID ${tip('สร้างใน LINE Developers > LINE Login channel > LIFF ต้องอยู่ใต้ Provider เดียวกับ OA บัญชีนี้ ถ้ายังไม่มี เว้นว่างได้ แต่จะนับได้แค่คลิก','l')}</label><input class="inp" id="aLiff" value="${esc(a.liff)}" placeholder="1234567890-AbCdEfGh">
     <p class="hint mt">ใส่ LIFF Endpoint URL เป็น <span class="code" style="display:inline;padding:2px 6px">${esc(baseUrl())}liff.html</span></p></div>
